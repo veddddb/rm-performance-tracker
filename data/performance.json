@@ -15,35 +15,35 @@
         "target": 116,
         "monthlyRunRate": 3.5,
         "actual": 93.04,
-        "newRunRate": 3.279999999999999
+        "newRunRate": 3.8266666666666658
       },
       {
         "label": "Revenue",
         "target": 1.6,
         "monthlyRunRate": 0.13333333333333333,
         "actual": 0.41,
-        "newRunRate": 0.17
+        "newRunRate": 0.19833333333333336
       },
       {
         "label": "Net Mob",
         "target": 27,
         "monthlyRunRate": 2.25,
         "actual": 6.760000000000001,
-        "newRunRate": 2.891428571428571
+        "newRunRate": 3.373333333333333
       },
       {
         "label": "Mission 50",
         "target": 12,
         "monthlyRunRate": 1,
         "actual": 2,
-        "newRunRate": 1.4285714285714286
+        "newRunRate": 1.6666666666666667
       },
       {
         "label": "SIP Book",
         "target": 36,
         "monthlyRunRate": 3,
         "actual": 14.5,
-        "newRunRate": 3.0714285714285716
+        "newRunRate": 3.5833333333333335
       }
     ],
     "activity": [
@@ -292,7 +292,7 @@
         "net": 0.1
       }
     ],
-    "lastUpdated": "2026-09-22T09:45:57.267Z"
+    "lastUpdated": "2026-10-07T05:51:55.206Z"
   },
   {
     "name": "Piyush Dungarpuria",
@@ -310,35 +310,35 @@
         "target": 1288.91780013916,
         "monthlyRunRate": 31.183983344929988,
         "actual": 1161.62010289916,
-        "newRunRate": 18.18538531999999
+        "newRunRate": 21.216282873333324
       },
       {
         "label": "Revenue",
         "target": 1328.250170625,
         "monthlyRunRate": 110.68751421875,
         "actual": 276.147019032603,
-        "newRunRate": 150.30045022748527
+        "newRunRate": 175.35052526539948
       },
       {
         "label": "Net Mob",
         "target": 202.2,
         "monthlyRunRate": 16.849999999999998,
         "actual": 116.31131305499999,
-        "newRunRate": 12.269812420714286
+        "newRunRate": 14.3147811575
       },
       {
         "label": "Mission 50",
         "target": 4,
         "monthlyRunRate": 0.3333333333333333,
         "actual": 0,
-        "newRunRate": 0.5714285714285714
+        "newRunRate": 0.6666666666666666
       },
       {
         "label": "SIP Book",
         "target": 0.1811,
         "monthlyRunRate": 0.015091666666666668,
         "actual": 0,
-        "newRunRate": 0.025871428571428573
+        "newRunRate": 0.030183333333333336
       }
     ],
     "activity": [
@@ -955,7 +955,7 @@
         "net": 0.03299985
       }
     ],
-    "lastUpdated": "2026-09-22T09:45:57.392Z"
+    "lastUpdated": "2026-10-07T05:51:55.565Z"
   },
   {
     "name": "Majid Shaikh",
@@ -973,35 +973,35 @@
         "target": 379.42,
         "monthlyRunRate": 9.069266633295086,
         "actual": 309.02,
-        "newRunRate": 10.057142857142862
+        "newRunRate": 11.73333333333334
       },
       {
         "label": "Revenue",
         "target": 4.1914544125,
         "monthlyRunRate": 0.3492878677083333,
         "actual": 1.2465,
-        "newRunRate": 0.42070777321428565
+        "newRunRate": 0.4908257354166666
       },
       {
         "label": "Net Mob",
         "target": 64.27,
         "monthlyRunRate": 5.355833333333333,
         "actual": 4.68,
-        "newRunRate": 8.512857142857142
+        "newRunRate": 9.931666666666667
       },
       {
         "label": "Mission 50",
         "target": 34,
         "monthlyRunRate": 2.8333333333333335,
         "actual": 1,
-        "newRunRate": 4.714285714285714
+        "newRunRate": 5.5
       },
       {
         "label": "SIP Book",
         "target": 46.61,
         "monthlyRunRate": 3.8841666666666668,
         "actual": 35.71,
-        "newRunRate": 1.557142857142857
+        "newRunRate": 1.8166666666666664
       }
     ],
     "activity": [
@@ -1538,7 +1538,7 @@
         "net": -0.085012559
       }
     ],
-    "lastUpdated": "2026-09-22T09:45:57.522Z"
+    "lastUpdated": "2026-10-07T05:51:56.517Z"
   },
   {
     "name": "Karan Desai",
@@ -1556,35 +1556,35 @@
         "target": 234,
         "monthlyRunRate": 4.333333333333333,
         "actual": 193.3,
-        "newRunRate": 5.814285714285712
+        "newRunRate": 6.783333333333331
       },
       {
         "label": "Revenue",
         "target": 3,
         "monthlyRunRate": 0.25,
         "actual": 0.44,
-        "newRunRate": 0.3657142857142857
+        "newRunRate": 0.4266666666666667
       },
       {
         "label": "Net Mob",
         "target": 40,
         "monthlyRunRate": 3.3333333333333335,
         "actual": 2.3899999999999997,
-        "newRunRate": 5.372857142857143
+        "newRunRate": 6.2683333333333335
       },
       {
         "label": "Mission 50",
         "target": 10,
         "monthlyRunRate": 0.8333333333333334,
         "actual": 0,
-        "newRunRate": 1.4285714285714286
+        "newRunRate": 1.6666666666666667
       },
       {
         "label": "SIP Book",
         "target": 15,
         "monthlyRunRate": 1.25,
         "actual": 0,
-        "newRunRate": 2.142857142857143
+        "newRunRate": 2.5
       }
     ],
     "activity": [
@@ -1849,13 +1849,13 @@
         "net": 0.15
       }
     ],
-    "lastUpdated": "2026-09-22T09:45:57.726Z"
+    "lastUpdated": "2026-10-07T05:51:57.316Z"
   },
   {
     "name": "Gaurav Kumar",
-    "aum": 37.76,
-    "revenue": 0.256514578164384,
-    "netMob": 4.391052637997999,
+    "aum": 36.28,
+    "revenue": 0.2701,
+    "netMob": 4.261052637997999,
     "m50": 1,
     "sip": 0.0296,
     "aumTarget": 56.6,
@@ -1866,50 +1866,50 @@
         "label": "AUM",
         "target": 56.6,
         "monthlyRunRate": 2.4283333333333332,
-        "actual": 37.76,
-        "newRunRate": 2.6914285714285717
+        "actual": 36.28,
+        "newRunRate": 3.3866666666666667
       },
       {
         "label": "Revenue",
         "target": 0.5589999999999999,
         "monthlyRunRate": 0.04658333333333333,
-        "actual": 0.256514578164384,
-        "newRunRate": 0.0432122031193737
+        "actual": 0.2701,
+        "newRunRate": 0.04814999999999999
       },
       {
         "label": "Net Mob",
         "target": 24.5,
         "monthlyRunRate": 2.0416666666666665,
-        "actual": 4.391052637997999,
-        "newRunRate": 2.872706766000286
+        "actual": 4.261052637997999,
+        "newRunRate": 3.3731578936670004
       },
       {
         "label": "Mission 50",
         "target": 12,
         "monthlyRunRate": 1,
         "actual": 1,
-        "newRunRate": 1.5714285714285714
+        "newRunRate": 1.8333333333333333
       },
       {
         "label": "SIP Book",
         "target": 0.08,
         "monthlyRunRate": 0.006666666666666667,
         "actual": 0.0296,
-        "newRunRate": 0.0072
+        "newRunRate": 0.0084
       }
     ],
     "activity": [
       {
         "param": "Client Meetings",
         "target": 13,
-        "actual": 10,
-        "gap": 3
+        "actual": 0,
+        "gap": 13
       },
       {
         "param": "Product Meetings",
         "target": 2,
-        "actual": 2,
-        "gap": 0
+        "actual": 0,
+        "gap": 2
       },
       {
         "param": "WILLs",
@@ -1920,14 +1920,14 @@
       {
         "param": "DE Audit",
         "target": 1,
-        "actual": 1,
-        "gap": 0
+        "actual": 0,
+        "gap": 1
       },
       {
         "param": "MF Audit",
         "target": 1,
-        "actual": 1,
-        "gap": 0
+        "actual": 0,
+        "gap": 1
       },
       {
         "param": "PMS Audit",
@@ -1996,17 +1996,17 @@
       {
         "client": "Kumar Ram Kanuga",
         "asset": "MF",
-        "expectedAmt": 0.1,
+        "expectedAmt": 0.25,
         "expectedRedemption": 0,
-        "netPlan": 0.1,
+        "netPlan": 0.25,
         "prob": 80
       },
       {
         "client": "PIYUSH DUNGARPARIA",
         "asset": "MF",
-        "expectedAmt": 0.4,
+        "expectedAmt": 0.2,
         "expectedRedemption": 0,
-        "netPlan": 0.4,
+        "netPlan": 0.2,
         "prob": 80
       },
       {
@@ -2020,21 +2020,29 @@
       {
         "client": "NEELAM RAJESH GEHANI",
         "asset": "MF",
-        "expectedAmt": 0.15,
+        "expectedAmt": 0,
         "expectedRedemption": 0,
-        "netPlan": 0.15,
+        "netPlan": 0,
         "prob": 80
       },
       {
         "client": "ARUN KUMAR SRIVASTAVA",
         "asset": "MF",
-        "expectedAmt": 0.1,
+        "expectedAmt": 0.4,
         "expectedRedemption": 0,
-        "netPlan": 0.1,
+        "netPlan": 0.4,
         "prob": 80
       },
       {
-        "client": "ARUN KUMAR SRIVASTAVA",
+        "client": "Keshav Dayal",
+        "asset": "MF",
+        "expectedAmt": 0.75,
+        "expectedRedemption": 0,
+        "netPlan": 0.75,
+        "prob": 80
+      },
+      {
+        "client": "Keshav Dayal",
         "asset": "NSP",
         "expectedAmt": 0.25,
         "expectedRedemption": 0,
@@ -2042,23 +2050,15 @@
         "prob": 80
       },
       {
-        "client": "Amiya Banerjee",
+        "client": "Vijay Kumar Agarwal",
         "asset": "MF",
-        "expectedAmt": 0.8,
-        "expectedRedemption": 0,
-        "netPlan": 0.8,
-        "prob": 80
-      },
-      {
-        "client": "Amiya Banerjee",
-        "asset": "Others",
         "expectedAmt": 0.2,
         "expectedRedemption": 0,
         "netPlan": 0.2,
         "prob": 80
       },
       {
-        "client": "BALASUBRAMANIAM VENKATESH IYER",
+        "client": "Vinay Kumar Santuka",
         "asset": "MF",
         "expectedAmt": 0.1,
         "expectedRedemption": 0,
@@ -2066,10 +2066,10 @@
         "prob": 80
       }
     ],
-    "planTotalAmt": 0,
-    "planTotalRedemption": 0,
-    "planNetTotal": 3.35,
-    "planWeighted": 2.6800000000000006,
+    "planTotalAmt": 0.2,
+    "planTotalRedemption": 0.45,
+    "planNetTotal": 3.4000000000000004,
+    "planWeighted": 2.7200000000000006,
     "ledger": [
       {
         "client": "The Net Mobilization Ledger",
@@ -2446,9 +2446,33 @@
         "purchase": 0,
         "redemption": 0.15,
         "net": -0.15
+      },
+      {
+        "client": "PIYUSH DUNGARPURIYA",
+        "asset": "MF",
+        "month": "September",
+        "purchase": 0.05,
+        "redemption": 0,
+        "net": 0.05
+      },
+      {
+        "client": "NEELAM RAJESH GEHANI",
+        "asset": "MF",
+        "month": "October",
+        "purchase": 0.07,
+        "redemption": 0,
+        "net": 0.07
+      },
+      {
+        "client": "Vinay Kumar Santuka",
+        "asset": "SP",
+        "month": "October",
+        "purchase": 0.2,
+        "redemption": 0.45,
+        "net": -0.25
       }
     ],
-    "lastUpdated": "2026-09-22T09:45:57.856Z"
+    "lastUpdated": "2026-10-07T05:51:58.707Z"
   },
   {
     "name": "Pawan Vyas",
@@ -2466,35 +2490,35 @@
         "target": 40,
         "monthlyRunRate": 1.8666666666666665,
         "actual": 19,
-        "newRunRate": 3
+        "newRunRate": 3.5
       },
       {
         "label": "Revenue",
         "target": 0.4,
         "monthlyRunRate": 0.03333333333333333,
         "actual": 0.0822,
-        "newRunRate": 0.0454
+        "newRunRate": 0.05296666666666667
       },
       {
         "label": "Net Mob",
         "target": 20,
         "monthlyRunRate": 1.6666666666666667,
         "actual": -0.295,
-        "newRunRate": 2.8992857142857145
+        "newRunRate": 3.3825000000000003
       },
       {
         "label": "Mission 50",
         "target": 12,
         "monthlyRunRate": 1,
         "actual": 0,
-        "newRunRate": 1.7142857142857142
+        "newRunRate": 2
       },
       {
         "label": "SIP Book",
         "target": 5,
         "monthlyRunRate": 0.4166666666666667,
         "actual": 0,
-        "newRunRate": 0.7142857142857143
+        "newRunRate": 0.8333333333333334
       }
     ],
     "activity": [
@@ -2799,6 +2823,6 @@
         "net": -0.12
       }
     ],
-    "lastUpdated": "2026-09-22T09:45:58.008Z"
+    "lastUpdated": "2026-10-07T05:51:59.107Z"
   }
 ]
