@@ -954,7 +954,7 @@
         </div>
       </div>
       <div class="hint-box">
-        <strong>Team Promotion Rule:</strong> To make an existing RM a Team Leader, select them above and set their team to <strong>Team [Their Name]</strong> (or assign another RM under them). They will automatically move out of their previous team and lead their own separate section.
+        <strong>Team Lead Rule:</strong> Assigning an advisor under <strong>Team [Existing RM]</strong> promotes that RM out of their previous team into their own team section. If all advisors under them are removed or reassigned, they automatically return to <strong>Team Piyush</strong>.
       </div>
       <div id="rst-initial-targets" class="field-row">
         <div class="field"><label>AUM Target (Cr)</label><input type="number" step="0.01" id="rst-aum-t" value="50"></div>
@@ -1021,18 +1021,24 @@
     }
 
     // Resolves effective team pod:
-    // If an RM has a dedicated team pod ("Team [FirstName]") or has any RM reporting under "Team [FirstName]",
-    // that RM automatically leads "Team [FirstName]" and is removed from their previous team.
+    // An RM leads "Team [FirstName]" ONLY while at least 1 active subordinate reports under them.
+    // If 0 RMs report under them (e.g., after deleting or moving the subordinate), they revert to Team Piyush.
     function resolveEffectivePod(rm, activeRMs) {
       const first = getFirstName(rm.name);
       const ownTeamLabel = `Team ${first}`;
+      const rawPod = String(rm.teamPod || 'Team Piyush').trim() || 'Team Piyush';
+
       const hasSubordinates = activeRMs.some(
         other => other.name !== rm.name && String(other.teamPod || '').trim().toLowerCase() === ownTeamLabel.toLowerCase()
       );
+
       if (hasSubordinates) {
         return ownTeamLabel;
       }
-      return String(rm.teamPod || 'Team Piyush').trim() || 'Team Piyush';
+      if (rawPod.toLowerCase() === ownTeamLabel.toLowerCase() && first.toLowerCase() !== 'piyush') {
+        return 'Team Piyush';
+      }
+      return rawPod;
     }
 
     function isTeamLeader(rm, activeRMs) {
@@ -1180,13 +1186,12 @@
         <button class="nav-item ${selectedRMName === 'SUMMARY' ? 'active' : ''}" onclick="selectRM('SUMMARY')">
           <div>
             <div class="nav-item-title">Team Scorecard</div>
-            <div class="nav-item-sub">${Object.keys(groupedByPod).length} teams · ${activeRMs.length} RMs</div>
+            <div class="nav-item-sub">${Object.keys(groupedByPod).length} ${Object.keys(groupedByPod).length === 1 ? 'team' : 'teams'} · ${activeRMs.length} RMs</div>
           </div>
         </button>
       `;
 
       Object.entries(groupedByPod).forEach(([podName, members]) => {
-        // Put the Team Leader first inside their team list
         members.sort((a, b) => (isTeamLeader(b, activeRMs) ? 1 : 0) - (isTeamLeader(a, activeRMs) ? 1 : 0));
         sidebarHTML += `<div class="sidebar-label">${podName}</div>`;
         members.forEach(rm => {
@@ -1322,6 +1327,9 @@
     function renderTeamSummaryView() {
       const activeRMs = getActiveRMs();
       const allPods = ['ALL', ...new Set(activeRMs.map(r => resolveEffectivePod(r, activeRMs)))];
+      if (podFilter !== 'ALL' && !allPods.includes(podFilter)) {
+        podFilter = 'ALL';
+      }
       const filteredRMs = podFilter === 'ALL'
         ? activeRMs
         : activeRMs.filter(r => resolveEffectivePod(r, activeRMs) === podFilter);
@@ -1346,7 +1354,6 @@
 
       const podOptions = allPods.map(p => `<option value="${p}" ${podFilter === p ? 'selected' : ''}>${p === 'ALL' ? 'All Teams' : p}</option>`).join('');
 
-      // Group filtered RMs into separate team sections (promoted leaders appear solely inside their own team)
       const groupedTeams = {};
       filteredRMs.forEach(rm => {
         const pod = resolveEffectivePod(rm, activeRMs);
@@ -1355,7 +1362,6 @@
       });
 
       const teamSectionsHTML = Object.entries(groupedTeams).map(([podName, members]) => {
-        // Sort leader first inside their team section
         members.sort((a, b) => (isTeamLeader(b, activeRMs) ? 1 : 0) - (isTeamLeader(a, activeRMs) ? 1 : 0));
 
         const podMob = members.reduce((acc, r) => acc + Number(r.netMob || 0), 0);
@@ -1672,7 +1678,10 @@
         const matchText = !ledgerSearch ||
           String(l.Client).toLowerCase().includes(ledgerSearch.toLowerCase()) ||
           assetStr.toLowerCase().includes(ledgerSearch.toLowerCase());
-        const matchMonth = ledgerMonthFilter === 'ALL' || String(l.Month) === ledgerMonthFilter;
+        const monthVal = String(l.Month || '').trim().toLowerCase();
+        const matchMonth = ledgerMonthFilter === 'ALL' ||
+          monthVal === ledgerMonthFilter.toLowerCase() ||
+          (monthVal && ledgerMonthFilter.toLowerCase().startsWith(monthVal + ' '));
         return matchAsset && matchText && matchMonth;
       });
 
