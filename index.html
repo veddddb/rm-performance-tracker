@@ -83,7 +83,7 @@
       align-items: flex-start;
     }
     .sidebar {
-      width: 270px;
+      width: 280px;
       flex-shrink: 0;
       background: var(--surface);
       border-right: 1px solid var(--border);
@@ -116,7 +116,7 @@
         border-right: none;
         border-bottom: 1px solid var(--border);
       }
-      .rm-btn { min-width: 195px; }
+      .rm-btn { min-width: 210px; }
     }
 
     /* RM Sidebar Cards */
@@ -135,8 +135,11 @@
       border-color: var(--indigo);
       background: linear-gradient(135deg, rgba(99,102,241,0.22), rgba(168,85,247,0.14));
     }
-    .rm-btn-name { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+    .rm-btn-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .rm-btn-name { font-weight: 700; font-size: 14px; }
+    .rm-lock-tag { font-size: 11px; font-family: 'DM Mono', monospace; }
     .rm-btn-meta { display: flex; justify-content: space-between; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--sub); }
+    .rm-btn-updated { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--sub); margin-top: 6px; opacity: 0.85; }
 
     /* Header & Action Buttons */
     .header-bar {
@@ -150,6 +153,41 @@
       border-radius: 14px;
       border: 1px solid var(--border);
     }
+    .last-updated-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-top: 6px;
+    }
+    .lock-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+    .lock-status-pill.locked {
+      background: rgba(244, 63, 94, 0.12);
+      color: var(--rose);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+    .lock-status-pill.unlocked {
+      background: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+
     .btn-primary {
       background: linear-gradient(135deg, var(--indigo), var(--violet));
       color: #fff;
@@ -318,7 +356,7 @@
 
     /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none;
       align-items: center; justify-content: center; z-index: 100; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
@@ -332,6 +370,12 @@
     .field input, .field select {
       background: var(--surface-2); border: 1px solid var(--border); color: #fff;
       padding: 10px 12px; border-radius: 8px; font-size: 14px;
+    }
+    .pin-input {
+      font-family: 'DM Mono', monospace;
+      font-size: 22px !important;
+      letter-spacing: 0.35em;
+      text-align: center;
     }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
@@ -355,6 +399,25 @@
     <main class="main" id="main-view">
       <div style="color: var(--sub); padding: 40px; text-align: center;">Loading live RM records from Google Sheets...</div>
     </main>
+  </div>
+
+  <!-- MODAL: 6-DIGIT RM LOGIN PIN -->
+  <div class="modal-backdrop" id="pin-modal">
+    <form class="modal" onsubmit="verifyPinSubmit(event)" style="max-width:380px;">
+      <h3 id="pin-modal-title">Enter 6-Digit RM Code</h3>
+      <p style="font-size:13px;color:var(--sub);line-height:1.5;" id="pin-modal-desc">
+        Enter your personal 6-digit access code to unlock editing for this profile.
+      </p>
+      <div class="field">
+        <label>6-Digit Passcode</label>
+        <input type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" id="pin-code-input" class="pin-input" placeholder="••••••" required>
+      </div>
+      <div id="pin-error-msg" style="color:var(--rose);font-size:12px;display:none;">Incorrect 6-digit code for this RM.</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="btn-primary">Unlock Profile</button>
+      </div>
+    </form>
   </div>
 
   <!-- MODAL: ADD OR EDIT PIPELINE DEAL -->
@@ -473,6 +536,17 @@
     // PASTE YOUR WORKING /exec URL INSIDE THE QUOTES BELOW:
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyJeI6rrOtKbJ6LyL6kM2_h01qbUI65346eh8FSY7qGGgcsiv3tHQBvcJb8QbXKI8f87w/exec';
 
+    // RM Passcodes (Vedant & Piyush also act as Team Leads)
+    const RM_CODES = {
+      'Vedant Bhansali': '935292',
+      'Pawan Vyas': '943408',
+      'Karan Desai': '934204',
+      'Piyush Dungarpuria': '903281',
+      'Gaurav Kumar': '940873',
+      'Majid Shaikh': '930047'
+    };
+    const ADMIN_CODES = ['903281', '935292'];
+
     const CURRENT_MONTH_LABEL = new Date().toLocaleString('en-US', { month: 'long' }) + ' 2026';
 
     const MONTHS_2026 = [
@@ -491,6 +565,60 @@
     let planSearch = '';
     let ledgerSearch = '';
     let ledgerMonthFilter = 'ALL';
+
+    // Stores active unlocked PIN per session
+    let sessionPin = sessionStorage.getItem('tp_active_pin') || '';
+    let pendingActionCallback = null;
+
+    function isProfileUnlocked(rmName) {
+      if (!sessionPin) return false;
+      if (ADMIN_CODES.includes(sessionPin)) return true;
+      return RM_CODES[rmName] === sessionPin;
+    }
+
+    function requireAuth(callback) {
+      if (isProfileUnlocked(selectedRMName)) {
+        callback();
+        return;
+      }
+      pendingActionCallback = callback;
+      document.getElementById('pin-modal-title').textContent = `Unlock ${selectedRMName}`;
+      document.getElementById('pin-modal-desc').textContent = `Enter the 6-digit access code for ${selectedRMName} to edit or save changes.`;
+      document.getElementById('pin-code-input').value = '';
+      document.getElementById('pin-error-msg').style.display = 'none';
+      openModal('pin-modal');
+      setTimeout(() => document.getElementById('pin-code-input').focus(), 100);
+    }
+
+    function verifyPinSubmit(e) {
+      e.preventDefault();
+      const entered = document.getElementById('pin-code-input').value.trim();
+      const valid = ADMIN_CODES.includes(entered) || RM_CODES[selectedRMName] === entered;
+
+      if (!valid) {
+        document.getElementById('pin-error-msg').style.display = 'block';
+        return;
+      }
+
+      sessionPin = entered;
+      sessionStorage.setItem('tp_active_pin', entered);
+      closeModals();
+      renderSidebar();
+      renderMainView();
+
+      if (pendingActionCallback) {
+        const fn = pendingActionCallback;
+        pendingActionCallback = null;
+        fn();
+      }
+    }
+
+    function lockSession() {
+      sessionPin = '';
+      sessionStorage.removeItem('tp_active_pin');
+      renderSidebar();
+      renderMainView();
+    }
 
     function loadViaJsonp(url) {
       return new Promise((resolve, reject) => {
@@ -555,15 +683,24 @@
 
     function renderSidebar() {
       const sb = document.getElementById('rm-sidebar');
-      sb.innerHTML = allRMs.map(rm => `
-        <button class="rm-btn ${rm.name === selectedRMName ? 'active' : ''}" onclick="selectRM('${rm.name}')">
-          <div class="rm-btn-name">${rm.name}</div>
-          <div class="rm-btn-meta">
-            <span>AUM: ₹${Number(rm.aum || 0).toFixed(1)}Cr</span>
-            <span style="color:var(--teal)">M50: ${rm.m50Actual || 0}/${rm.m50Target || 12}</span>
-          </div>
-        </button>
-      `).join('');
+      sb.innerHTML = allRMs.map(rm => {
+        const unlocked = isProfileUnlocked(rm.name);
+        return `
+          <button class="rm-btn ${rm.name === selectedRMName ? 'active' : ''}" onclick="selectRM('${rm.name}')">
+            <div class="rm-btn-top">
+              <span class="rm-btn-name">${rm.name}</span>
+              <span class="rm-lock-tag" style="color:${unlocked ? 'var(--emerald)' : 'var(--sub)'}">
+                ${unlocked ? '🔓 Unlocked' : '🔒 PIN'}
+              </span>
+            </div>
+            <div class="rm-btn-meta">
+              <span>AUM: ₹${Number(rm.aum || 0).toFixed(1)}Cr</span>
+              <span style="color:var(--teal)">M50: ${rm.m50Actual || 0}/${rm.m50Target || 12}</span>
+            </div>
+            <div class="rm-btn-updated">Updated: ${rm.lastUpdated || 'Not yet'}</div>
+          </button>
+        `;
+      }).join('');
     }
 
     function selectRM(name) {
@@ -581,6 +718,7 @@
       const rm = allRMs.find(r => r.name === selectedRMName);
       if (!rm) return;
 
+      const unlocked = isProfileUnlocked(rm.name);
       const planList = rm.plan || [];
       const ledgerList = rm.ledger || [];
       const aumPct = rm.aumTarget > 0 ? Math.min(100, (rm.aum / rm.aumTarget) * 100) : 0;
@@ -650,12 +788,18 @@
               <h2 style="font-size:22px;">${rm.name}</h2>
               <span class="badge-month">${CURRENT_MONTH_LABEL}</span>
             </div>
-            <div style="font-size:12px;color:var(--sub);margin-top:4px;">Click any "Edit" button or "+" stepper to update Google Sheets live</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <div class="last-updated-banner">🕒 Data last updated on ${rm.lastUpdated || 'Not yet'}</div>
+              ${unlocked
+                ? `<div class="lock-status-pill unlocked" onclick="lockSession()">🔓 Unlocked for Editing (Click to Lock)</div>`
+                : `<div class="lock-status-pill locked" onclick="requireAuth(() => {})">🔒 Locked — Click to Enter 6-Digit PIN</div>`
+              }
+            </div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <button class="btn-ghost" onclick="openMasterModal()">✎ Edit Master KPIs & Targets</button>
-            <button class="btn-primary" onclick="openAddPlanModal()">+ Add Pipeline Deal</button>
-            <button class="btn-secondary" onclick="openAddLedgerModal()">+ Log Transaction</button>
+            <button class="btn-ghost" onclick="requireAuth(openMasterModal)">✎ Edit Master KPIs & Targets</button>
+            <button class="btn-primary" onclick="requireAuth(openAddPlanModal)">+ Add Pipeline Deal</button>
+            <button class="btn-secondary" onclick="requireAuth(openAddLedgerModal)">+ Log Transaction</button>
           </div>
         </div>
 
@@ -698,9 +842,9 @@
             <td class="mono">${prob}%</td>
             <td class="mono" style="color:var(--teal)">₹${weighted.toFixed(2)} Cr</td>
             <td>
-              <button class="mini-btn btn-edit" onclick="openEditPlanModal('${p.Entry_ID}')">✎ Edit</button>
-              <button class="mini-btn btn-close-deal" onclick="convertPlanToLedger('${p.Entry_ID}')">✓ Close</button>
-              <button class="mini-btn btn-del" onclick="deleteEntry('PLAN', '${p.Entry_ID}')">✕</button>
+              <button class="mini-btn btn-edit" onclick="requireAuth(() => openEditPlanModal('${p.Entry_ID}'))">✎ Edit</button>
+              <button class="mini-btn btn-close-deal" onclick="requireAuth(() => convertPlanToLedger('${p.Entry_ID}'))">✓ Close</button>
+              <button class="mini-btn btn-del" onclick="requireAuth(() => deleteEntry('PLAN', '${p.Entry_ID}'))">✕</button>
             </td>
           </tr>
         `;
@@ -749,8 +893,8 @@
             <td class="mono" style="color:var(--rose)">₹${red.toFixed(3)} Cr</td>
             <td class="mono" style="font-weight:700;">₹${net.toFixed(3)} Cr</td>
             <td>
-              <button class="mini-btn btn-edit" onclick="openEditLedgerModal('${l.Entry_ID}')">✎ Edit</button>
-              <button class="mini-btn btn-del" onclick="deleteEntry('LEDGER', '${l.Entry_ID}')">✕</button>
+              <button class="mini-btn btn-edit" onclick="requireAuth(() => openEditLedgerModal('${l.Entry_ID}'))">✎ Edit</button>
+              <button class="mini-btn btn-del" onclick="requireAuth(() => deleteEntry('LEDGER', '${l.Entry_ID}'))">✕</button>
             </td>
           </tr>
         `;
@@ -793,14 +937,14 @@
           <div class="act-item">
             <div>
               <div style="font-size:13px;font-weight:700;">${param === 'M50' ? 'Mission 50 (M50)' : param}</div>
-              <span class="target-edit-link" onclick="editActivityTarget('${param}', ${item.target}, ${item.actual})">
+              <span class="target-edit-link" onclick="requireAuth(() => editActivityTarget('${param}', ${item.target}, ${item.actual}))">
                 Target: ${item.target} (edit)
               </span>
             </div>
             <div class="stepper">
-              <button class="step-btn" onclick="updateActivity('${param}', ${item.target}, ${Math.max(0, item.actual - 1)})">-</button>
+              <button class="step-btn" onclick="requireAuth(() => updateActivity('${param}', ${item.target}, ${Math.max(0, item.actual - 1)}))">-</button>
               <span class="mono" style="font-weight:700;min-width:22px;text-align:center;">${item.actual}</span>
-              <button class="step-btn" onclick="updateActivity('${param}', ${item.target}, ${item.actual + 1})">+</button>
+              <button class="step-btn" onclick="requireAuth(() => updateActivity('${param}', ${item.target}, ${item.actual + 1}))">+</button>
             </div>
           </div>
         `;
@@ -888,7 +1032,7 @@
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({ ...payload, pin: sessionPin })
       });
       setTimeout(fetchSheetData, 1200);
     }
@@ -946,12 +1090,12 @@
     async function convertPlanToLedger(entryId) {
       const month = prompt('Which settlement month should this closed deal be logged under?', CURRENT_MONTH_LABEL);
       if (!month) return;
-      await postToSheet({ action: 'CONVERT_PLAN_TO_LEDGER', entryId, month });
+      await postToSheet({ action: 'CONVERT_PLAN_TO_LEDGER', rmName: selectedRMName, entryId, month });
     }
 
     async function deleteEntry(table, entryId) {
       if (!confirm('Remove this entry from Google Sheets?')) return;
-      await postToSheet({ action: 'DELETE_ENTRY', table, entryId });
+      await postToSheet({ action: 'DELETE_ENTRY', rmName: selectedRMName, table, entryId });
     }
 
     async function updateActivity(param, target, actual) {
