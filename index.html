@@ -386,9 +386,11 @@
     }
     .team-pod-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 18px;
+      gap: 10px;
+      padding: 14px 20px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
@@ -407,6 +409,16 @@
       display: flex;
       gap: 14px;
       flex-wrap: wrap;
+    }
+    .lead-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
     }
 
     .rm-summary-grid {
@@ -445,7 +457,7 @@
     .stat-mini-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
     .stat-mini-ask { font-size: 11px; color: var(--amber); margin-top: 2px; font-weight: 500; }
 
-    /* Clean List Containers */
+    /* Clean List Containers & Product Multi-Filter Bar */
     .list-panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -461,6 +473,43 @@
       align-items: center;
       gap: 12px;
     }
+    .filter-strip {
+      padding: 12px 22px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.015);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .prod-chip {
+      padding: 6px 13px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .prod-chip:hover { border-color: var(--border-strong); color: var(--text); }
+    .prod-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .filtered-totals-bar {
+      padding: 14px 22px;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+    }
+    .ft-label { font-size: 11px; color: var(--text-secondary); font-weight: 600; }
+    .ft-val { font-size: 16px; font-weight: 700; margin-top: 2px; }
+
     .search-pill {
       background: var(--surface-elevated);
       border: 1px solid var(--border);
@@ -893,7 +942,7 @@
       </div>
       <div class="field-row">
         <div class="field">
-          <label>Assign Under Team Leader</label>
+          <label>Team / Team Leader</label>
           <select id="rst-pod" required></select>
         </div>
         <div class="field">
@@ -905,7 +954,7 @@
         </div>
       </div>
       <div class="hint-box">
-        <strong>Rule:</strong> Team Leaders are populated strictly from existing Active RMs. To create a new team under a new leader, add that person as an Active RM first—their team will then appear in this list.
+        <strong>Team Promotion Rule:</strong> To make an existing RM a Team Leader, select them above and set their team to <strong>Team [Their Name]</strong> (or assign another RM under them). They will automatically move out of their previous team and lead their own separate section.
       </div>
       <div id="rst-initial-targets" class="field-row">
         <div class="field"><label>AUM Target (Cr)</label><input type="number" step="0.01" id="rst-aum-t" value="50"></div>
@@ -957,6 +1006,7 @@
     let planSearch = '';
     let ledgerSearch = '';
     let ledgerMonthFilter = 'ALL';
+    let ledgerAssetFilters = []; // Empty = ALL products; otherwise array of selected asset strings
     let podFilter = 'ALL';
 
     let sessionPin = sessionStorage.getItem('tp_active_pin') || '';
@@ -968,6 +1018,27 @@
 
     function getFirstName(fullName) {
       return String(fullName || '').trim().split(/\s+/)[0];
+    }
+
+    // Resolves effective team pod:
+    // If an RM has a dedicated team pod ("Team [FirstName]") or has any RM reporting under "Team [FirstName]",
+    // that RM automatically leads "Team [FirstName]" and is removed from their previous team.
+    function resolveEffectivePod(rm, activeRMs) {
+      const first = getFirstName(rm.name);
+      const ownTeamLabel = `Team ${first}`;
+      const hasSubordinates = activeRMs.some(
+        other => other.name !== rm.name && String(other.teamPod || '').trim().toLowerCase() === ownTeamLabel.toLowerCase()
+      );
+      if (hasSubordinates) {
+        return ownTeamLabel;
+      }
+      return String(rm.teamPod || 'Team Piyush').trim() || 'Team Piyush';
+    }
+
+    function isTeamLeader(rm, activeRMs) {
+      const pod = resolveEffectivePod(rm, activeRMs);
+      const first = getFirstName(rm.name).toLowerCase();
+      return pod.toLowerCase() === `team ${first}`;
     }
 
     // Builds allowed team options strictly from existing Active RMs
@@ -1095,10 +1166,10 @@
     function renderNavigation() {
       const activeRMs = getActiveRMs();
 
-      // Group RMs by teamPod for clean sidebar hierarchy
+      // Group RMs by their effective teamPod so promoted leaders appear exclusively under their own team
       const groupedByPod = {};
       activeRMs.forEach(rm => {
-        const pod = rm.teamPod || 'Team Piyush';
+        const pod = resolveEffectivePod(rm, activeRMs);
         if (!groupedByPod[pod]) groupedByPod[pod] = [];
         groupedByPod[pod].push(rm);
       });
@@ -1115,13 +1186,16 @@
       `;
 
       Object.entries(groupedByPod).forEach(([podName, members]) => {
+        // Put the Team Leader first inside their team list
+        members.sort((a, b) => (isTeamLeader(b, activeRMs) ? 1 : 0) - (isTeamLeader(a, activeRMs) ? 1 : 0));
         sidebarHTML += `<div class="sidebar-label">${podName}</div>`;
         members.forEach(rm => {
           const unlocked = isProfileUnlocked(rm.name);
+          const lead = isTeamLeader(rm, activeRMs);
           sidebarHTML += `
             <button class="nav-item ${rm.name === selectedRMName ? 'active' : ''}" onclick="selectRM('${rm.name}')">
               <div>
-                <div class="nav-item-title">${rm.name}</div>
+                <div class="nav-item-title">${rm.name} ${lead ? '<span class="lead-badge">Lead</span>' : ''}</div>
                 <div class="nav-item-sub">Ask ₹${calcMonthlyAsk(rm.netMobTarget, rm.netMob).toFixed(2)}Cr/mo</div>
               </div>
               <span style="font-size:12px;color:${unlocked ? 'var(--emerald)' : 'var(--text-tertiary)'}">
@@ -1159,6 +1233,10 @@
 
     function selectRM(name) {
       selectedRMName = name;
+      ledgerAssetFilters = [];
+      ledgerMonthFilter = 'ALL';
+      ledgerSearch = '';
+      planSearch = '';
       window.scrollTo({ top: 0, behavior: 'smooth' });
       renderNavigation();
       renderMainView();
@@ -1171,18 +1249,37 @@
       renderMainView();
     }
 
-    function renderRMCard(rm) {
+    function toggleLedgerAssetFilter(asset) {
+      if (asset === 'ALL') {
+        ledgerAssetFilters = [];
+      } else {
+        const idx = ledgerAssetFilters.indexOf(asset);
+        if (idx === -1) {
+          ledgerAssetFilters.push(asset);
+        } else {
+          ledgerAssetFilters.splice(idx, 1);
+        }
+      }
+      renderMainView();
+    }
+
+    function renderRMCard(rm, activeRMs) {
       const mobAsk = calcMonthlyAsk(rm.netMobTarget, rm.netMob);
       const revAsk = calcMonthlyAsk(rm.revTarget, rm.revenue);
       const m50Ask = calcMonthlyAsk(rm.m50Target || 12, rm.m50Actual || 0);
       const mobPct = rm.netMobTarget > 0 ? Math.min(100, Math.max(0, (rm.netMob / rm.netMobTarget) * 100)) : 0;
+      const effectivePod = resolveEffectivePod(rm, activeRMs);
+      const lead = isTeamLeader(rm, activeRMs);
 
       return `
         <div class="rm-scorecard" onclick="selectRM('${rm.name}')">
           <div class="rm-scorecard-head">
             <div>
-              <div style="font-size:17px;font-weight:700;letter-spacing:-0.02em;">${rm.name}</div>
-              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${rm.teamPod || 'Team Piyush'}</div>
+              <div style="font-size:17px;font-weight:700;letter-spacing:-0.02em;display:flex;align-items:center;gap:8px;">
+                <span>${rm.name}</span>
+                ${lead ? '<span class="lead-badge">Team Lead</span>' : ''}
+              </div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${effectivePod}</div>
             </div>
             <span class="tag-pill">${mobPct.toFixed(0)}% Net Mob</span>
           </div>
@@ -1224,8 +1321,10 @@
 
     function renderTeamSummaryView() {
       const activeRMs = getActiveRMs();
-      const pods = ['ALL', ...new Set(activeRMs.map(r => r.teamPod || 'Team Piyush'))];
-      const filteredRMs = podFilter === 'ALL' ? activeRMs : activeRMs.filter(r => (r.teamPod || 'Team Piyush') === podFilter);
+      const allPods = ['ALL', ...new Set(activeRMs.map(r => resolveEffectivePod(r, activeRMs)))];
+      const filteredRMs = podFilter === 'ALL'
+        ? activeRMs
+        : activeRMs.filter(r => resolveEffectivePod(r, activeRMs) === podFilter);
 
       let totRev = 0, totRevT = 0, totMob = 0, totMobT = 0;
       let totPlanW = 0, totBuf = 0, totM50 = 0, totM50T = 0;
@@ -1245,19 +1344,23 @@
       const totRevAsk = calcMonthlyAsk(totRevT, totRev);
       const totM50Ask = calcMonthlyAsk(totM50T, totM50);
 
-      const podOptions = pods.map(p => `<option value="${p}" ${podFilter === p ? 'selected' : ''}>${p === 'ALL' ? 'All Teams' : p}</option>`).join('');
+      const podOptions = allPods.map(p => `<option value="${p}" ${podFilter === p ? 'selected' : ''}>${p === 'ALL' ? 'All Teams' : p}</option>`).join('');
 
-      // Group filtered RMs into separate team sections
+      // Group filtered RMs into separate team sections (promoted leaders appear solely inside their own team)
       const groupedTeams = {};
       filteredRMs.forEach(rm => {
-        const pod = rm.teamPod || 'Team Piyush';
+        const pod = resolveEffectivePod(rm, activeRMs);
         if (!groupedTeams[pod]) groupedTeams[pod] = [];
         groupedTeams[pod].push(rm);
       });
 
       const teamSectionsHTML = Object.entries(groupedTeams).map(([podName, members]) => {
+        // Sort leader first inside their team section
+        members.sort((a, b) => (isTeamLeader(b, activeRMs) ? 1 : 0) - (isTeamLeader(a, activeRMs) ? 1 : 0));
+
         const podMob = members.reduce((acc, r) => acc + Number(r.netMob || 0), 0);
         const podMobT = members.reduce((acc, r) => acc + Number(r.netMobTarget || 0), 0);
+        const podRev = members.reduce((acc, r) => acc + Number(r.revenue || 0), 0);
         const podPlan = members.reduce((acc, r) => acc + Number(r.planWeighted || 0), 0);
         const podAsk = calcMonthlyAsk(podMobT, podMob);
 
@@ -1266,16 +1369,17 @@
             <div class="team-pod-header">
               <div class="team-pod-title">
                 <span>${podName}</span>
-                <span class="tag-pill">${members.length} ${members.length === 1 ? 'RM' : 'RMs'}</span>
+                <span class="tag-pill">${members.length} ${members.length === 1 ? 'Advisor' : 'Advisors'}</span>
               </div>
               <div class="team-pod-stats num">
                 <span>Net Mob: <strong style="color:var(--emerald);">₹${podMob.toFixed(2)} / ${podMobT.toFixed(0)} Cr</strong></span>
+                <span>Rev: <strong style="color:var(--text);">₹${podRev.toFixed(2)} Cr</strong></span>
                 <span>Ask: <strong style="color:var(--amber);">₹${podAsk.toFixed(2)} Cr/mo</strong></span>
                 <span>Plan: <strong style="color:var(--accent);">₹${podPlan.toFixed(2)} Cr</strong></span>
               </div>
             </div>
             <div class="rm-summary-grid">
-              ${members.map(renderRMCard).join('')}
+              ${members.map(m => renderRMCard(m, activeRMs)).join('')}
             </div>
           </section>
         `;
@@ -1286,7 +1390,7 @@
           <div>
             <div class="hero-eyebrow">FY 2026–27 (ENDS MAR 31, 2027) · ${REMAINING_MONTHS} MONTHS REMAINING</div>
             <h1 class="hero-title">Team Scorecard</h1>
-            <div class="hero-subtitle">Organized by team leadership. Tap any advisor card to open their workspace.</div>
+            <div class="hero-subtitle">Each Team Lead and their assigned advisors are grouped together separately.</div>
           </div>
           <div style="display:flex;gap:10px;align-items:center;">
             <select class="search-pill" onchange="podFilter=this.value;renderMainView();">${podOptions}</select>
@@ -1354,6 +1458,7 @@
         return;
       }
 
+      const activeRMs = getActiveRMs();
       const rm = allRMs.find(r => r.name === selectedRMName);
       if (!rm) {
         selectedRMName = 'SUMMARY';
@@ -1362,6 +1467,7 @@
       }
 
       const unlocked = isProfileUnlocked(rm.name);
+      const effectivePod = resolveEffectivePod(rm, activeRMs);
       const planList = rm.plan || [];
       const ledgerList = rm.ledger || [];
 
@@ -1475,7 +1581,7 @@
       document.getElementById('main-view').innerHTML = `
         <div class="hero-head">
           <div>
-            <div class="hero-eyebrow">${(rm.teamPod || 'Team Piyush').toUpperCase()}</div>
+            <div class="hero-eyebrow">${effectivePod.toUpperCase()}</div>
             <h1 class="hero-title">${rm.name}</h1>
             <div class="hero-subtitle">
               <span>Updated ${rm.lastUpdated || 'Not yet'}</span>
@@ -1557,13 +1663,65 @@
     }
 
     function buildLedgerListHTML(rm) {
-      const filtered = (rm.ledger || []).filter(l => {
+      const fullLedger = rm.ledger || [];
+      const availableAssets = Array.from(new Set(fullLedger.map(l => String(l.Asset || '').trim()).filter(Boolean)));
+
+      const filtered = fullLedger.filter(l => {
+        const assetStr = String(l.Asset || '').trim();
+        const matchAsset = ledgerAssetFilters.length === 0 || ledgerAssetFilters.includes(assetStr);
         const matchText = !ledgerSearch ||
           String(l.Client).toLowerCase().includes(ledgerSearch.toLowerCase()) ||
-          String(l.Asset).toLowerCase().includes(ledgerSearch.toLowerCase());
+          assetStr.toLowerCase().includes(ledgerSearch.toLowerCase());
         const matchMonth = ledgerMonthFilter === 'ALL' || String(l.Month) === ledgerMonthFilter;
-        return matchText && matchMonth;
+        return matchAsset && matchText && matchMonth;
       });
+
+      // Compute totals for the currently selected product/month filters
+      let sumPurchase = 0;
+      let sumRedemption = 0;
+      filtered.forEach(l => {
+        sumPurchase += Number(l.Purchase || 0);
+        sumRedemption += Number(l.Redemption || 0);
+      });
+      const sumNet = sumPurchase - sumRedemption;
+
+      const productChipsHTML = availableAssets.length > 0 ? `
+        <div class="filter-strip">
+          <span style="font-size:11px;font-weight:600;color:var(--text-tertiary);margin-right:4px;">PRODUCTS:</span>
+          <button type="button" class="prod-chip ${ledgerAssetFilters.length === 0 ? 'active' : ''}" onclick="toggleLedgerAssetFilter('ALL')">All (${fullLedger.length})</button>
+          ${availableAssets.map(asset => {
+            const isActive = ledgerAssetFilters.includes(asset);
+            return `<button type="button" class="prod-chip ${isActive ? 'active' : ''}" onclick="toggleLedgerAssetFilter('${asset.replace(/'/g, "\\'")}')">${asset}</button>`;
+          }).join('')}
+        </div>
+      ` : '';
+
+      const activeFilterLabel = ledgerAssetFilters.length > 0
+        ? ledgerAssetFilters.join(' + ')
+        : 'All Products';
+
+      const totalsBarHTML = `
+        <div class="filtered-totals-bar">
+          <div>
+            <div class="ft-label">Selection (${filtered.length} entries)</div>
+            <div class="ft-val" style="font-size:13px;color:var(--accent);margin-top:4px;">${activeFilterLabel}${ledgerMonthFilter !== 'ALL' ? ` · ${ledgerMonthFilter}` : ''}</div>
+          </div>
+          <div>
+            <div class="ft-label">Gross Inflow</div>
+            <div class="ft-val num" style="color:var(--emerald);">₹${sumPurchase.toFixed(3)} Cr</div>
+          </div>
+          <div>
+            <div class="ft-label">Gross Redemption</div>
+            <div class="ft-val num" style="color:var(--rose);">₹${sumRedemption.toFixed(3)} Cr</div>
+          </div>
+          <div>
+            <div class="ft-label">Net Mobilization</div>
+            <div class="ft-val num" style="color:${sumNet >= 0 ? 'var(--emerald)' : 'var(--rose)'};">
+              ${sumNet >= 0 ? '+' : ''}₹${sumNet.toFixed(3)} Cr
+            </div>
+          </div>
+        </div>
+      `;
 
       const rows = filtered.map(l => {
         const pur = Number(l.Purchase || 0);
@@ -1593,7 +1751,7 @@
             </div>
           </div>
         `;
-      }).join('') || `<div style="padding:36px;text-align:center;color:var(--text-tertiary);font-size:14px;">No realized transactions found.</div>`;
+      }).join('') || `<div style="padding:36px;text-align:center;color:var(--text-tertiary);font-size:14px;">No realized transactions match the active filters.</div>`;
 
       const monthOptions = ['ALL', ...FY_MONTHS].map(m =>
         `<option value="${m}" ${ledgerMonthFilter === m ? 'selected' : ''}>${m === 'ALL' ? 'All FY Months (Apr 26 - Mar 27)' : m}</option>`
@@ -1602,12 +1760,14 @@
       return `
         <div class="list-panel">
           <div class="list-panel-head">
-            <div style="font-weight:700;font-size:15px;">Realized Ledger (${filtered.length})</div>
+            <div style="font-weight:700;font-size:15px;">Realized Ledger</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <select class="search-pill" onchange="ledgerMonthFilter=this.value;renderMainView();">${monthOptions}</select>
               <input class="search-pill" type="text" placeholder="Search client..." value="${ledgerSearch}" oninput="ledgerSearch=this.value;renderMainView();">
             </div>
           </div>
+          ${productChipsHTML}
+          ${totalsBarHTML}
           <div class="deal-list">${rows}</div>
         </div>
       `;
@@ -1719,14 +1879,16 @@
     }
 
     function openRosterModal() {
+      const activeRMs = getActiveRMs();
       const sel = document.getElementById('rst-select');
       sel.innerHTML = `<option value="__NEW__">+ Add New Advisor</option>` +
-        allRMs.map(r => `<option value="${r.name}">${r.name} (${r.teamPod || 'Team Piyush'} · ${r.status || 'Active'})</option>`).join('');
+        allRMs.map(r => `<option value="${r.name}">${r.name} (${resolveEffectivePod(r, activeRMs)} · ${r.status || 'Active'})</option>`).join('');
       populateRosterForm();
       openModal('roster-modal');
     }
 
     function populateRosterForm() {
+      const activeRMs = getActiveRMs();
       const val = document.getElementById('rst-select').value;
       const initDiv = document.getElementById('rst-initial-targets');
       const delWrap = document.getElementById('rst-delete-wrap');
@@ -1744,7 +1906,7 @@
       } else {
         const rm = allRMs.find(r => r.name === val);
         if (!rm) return;
-        const currentPod = rm.teamPod || 'Team Piyush';
+        const currentPod = resolveEffectivePod(rm, activeRMs);
         const teamOptions = getAllowedTeamOptions(currentPod);
         podSelect.innerHTML = teamOptions.map(t => `<option value="${t}">${t}</option>`).join('');
         document.getElementById('rst-name').value = rm.name;
@@ -1772,16 +1934,32 @@
       closeModals();
       const selectedVal = document.getElementById('rst-select').value;
       const newName = document.getElementById('rst-name').value.trim();
+      const chosenPod = document.getElementById('rst-pod').value;
+
       await postToSheet({
         action: 'MANAGE_RM',
         targetRmName: selectedVal === '__NEW__' ? newName : selectedVal,
         newName,
-        teamPod: document.getElementById('rst-pod').value,
+        teamPod: chosenPod,
         newPin: document.getElementById('rst-pin').value.trim(),
         status: document.getElementById('rst-status').value,
         aumTarget: document.getElementById('rst-aum-t').value,
         netMobTarget: document.getElementById('rst-mob-t').value
       });
+
+      // If an advisor was assigned under an existing RM's team (e.g., "Team Majid"),
+      // automatically promote that existing RM ("Majid") out of their old team to lead "Team Majid"
+      const leaderRM = allRMs.find(r => `Team ${getFirstName(r.name)}`.toLowerCase() === chosenPod.toLowerCase());
+      if (leaderRM && leaderRM.name !== newName && String(leaderRM.teamPod || '').toLowerCase() !== chosenPod.toLowerCase()) {
+        await postToSheet({
+          action: 'MANAGE_RM',
+          targetRmName: leaderRM.name,
+          newName: leaderRM.name,
+          teamPod: chosenPod,
+          newPin: leaderRM.accessPin,
+          status: leaderRM.status || 'Active'
+        });
+      }
     }
 
     async function deleteRM(targetName) {
