@@ -32,7 +32,6 @@
     }
     button, input, select { font-family: inherit; }
 
-    /* Topbar */
     .topbar {
       height: 60px;
       padding: 0 24px;
@@ -48,12 +47,11 @@
       font-size: 11px;
       padding: 4px 10px;
       border-radius: 99px;
-      background: rgba(16, 185, 129, 0.12);
-      color: var(--emerald);
-      border: 1px solid rgba(16, 185, 129, 0.3);
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.3);
     }
 
-    /* Layout */
     .layout { display: flex; flex: 1; overflow: hidden; }
     .sidebar {
       width: 270px;
@@ -67,7 +65,6 @@
     }
     .main { flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
 
-    /* RM Cards */
     .rm-btn {
       text-align: left;
       background: var(--surface-2);
@@ -86,7 +83,6 @@
     .rm-btn-name { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
     .rm-btn-meta { display: flex; justify-content: space-between; font-family: 'DM Mono', monospace; font-size: 12px; color: var(--sub); }
 
-    /* Action Bar */
     .header-bar {
       display: flex;
       flex-wrap: wrap;
@@ -118,8 +114,17 @@
       font-size: 13px;
       cursor: pointer;
     }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
 
-    /* KPI Grid */
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
     .kpi-card {
       background: var(--surface);
@@ -131,7 +136,6 @@
     .kpi-val { font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 700; margin: 6px 0; }
     .kpi-sub { font-size: 12px; color: var(--sub); }
 
-    /* Tables */
     .section-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -152,7 +156,6 @@
     td { padding: 12px 16px; border-top: 1px solid var(--border); }
     .mono { font-family: 'DM Mono', monospace; }
 
-    /* Activity Pills */
     .act-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; padding: 16px; }
     .act-item {
       background: var(--surface-2);
@@ -170,14 +173,10 @@
     }
     .step-btn:hover { border-color: var(--indigo); }
 
-    /* Row Action Buttons */
-    .mini-btn {
-      padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; border: none;
-    }
+    .mini-btn { padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; border: none; }
     .btn-close-deal { background: rgba(16,185,129,0.18); color: var(--emerald); margin-right: 6px; }
     .btn-del { background: rgba(244,63,94,0.15); color: var(--rose); }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none;
       align-items: center; justify-content: center; z-index: 100; padding: 16px;
@@ -199,10 +198,8 @@
 <body>
 
   <header class="topbar">
-    <div class="brand">
-      <span>Team Piyush | RM Portal</span>
-    </div>
-    <div class="badge-live" id="sync-status">● Connected to Google Sheet</div>
+    <div class="brand"><span>Team Piyush | RM Portal</span></div>
+    <div class="badge-live" id="sync-status">Connecting...</div>
   </header>
 
   <div class="layout">
@@ -216,10 +213,7 @@
   <div class="modal-backdrop" id="plan-modal">
     <form class="modal" onsubmit="submitPlan(event)">
       <h3>Add Expected Pipeline Deal</h3>
-      <div class="field">
-        <label>Client Name</label>
-        <input type="text" id="plan-client" placeholder="e.g. Kothari" required>
-      </div>
+      <div class="field"><label>Client Name</label><input type="text" id="plan-client" placeholder="e.g. Kothari" required></div>
       <div class="field">
         <label>Product / Asset Class</label>
         <select id="plan-asset">
@@ -231,14 +225,8 @@
           <option value="Leverage">Leverage</option>
         </select>
       </div>
-      <div class="field">
-        <label>Expected Inflow (in Cr)</label>
-        <input type="number" step="0.01" id="plan-amt" placeholder="0.00" required>
-      </div>
-      <div class="field">
-        <label>Expected Redemption (in Cr)</label>
-        <input type="number" step="0.01" id="plan-red" value="0">
-      </div>
+      <div class="field"><label>Expected Inflow (in Cr)</label><input type="number" step="0.01" id="plan-amt" placeholder="0.00" required></div>
+      <div class="field"><label>Expected Redemption (in Cr)</label><input type="number" step="0.01" id="plan-red" value="0"></div>
       <div class="field">
         <label>Closure Probability</label>
         <select id="plan-prob">
@@ -259,10 +247,7 @@
   <div class="modal-backdrop" id="ledger-modal">
     <form class="modal" onsubmit="submitLedger(event)">
       <h3>Log Realized Transaction</h3>
-      <div class="field">
-        <label>Client Name</label>
-        <input type="text" id="ldg-client" placeholder="e.g. Murali" required>
-      </div>
+      <div class="field"><label>Client Name</label><input type="text" id="ldg-client" placeholder="e.g. Murali" required></div>
       <div class="field">
         <label>Product / Asset Class</label>
         <select id="ldg-asset">
@@ -276,21 +261,15 @@
       <div class="field">
         <label>Month</label>
         <select id="ldg-month">
-          <option value="November">November</option>
+          <option value="November" selected>November</option>
           <option value="December">December</option>
           <option value="January">January</option>
           <option value="February">February</option>
           <option value="March">March</option>
         </select>
       </div>
-      <div class="field">
-        <label>Gross Purchase (in Cr)</label>
-        <input type="number" step="0.001" id="ldg-pur" value="0" required>
-      </div>
-      <div class="field">
-        <label>Gross Redemption (in Cr)</label>
-        <input type="number" step="0.001" id="ldg-red" value="0" required>
-      </div>
+      <div class="field"><label>Gross Purchase (in Cr)</label><input type="number" step="0.001" id="ldg-pur" value="0" required></div>
+      <div class="field"><label>Gross Redemption (in Cr)</label><input type="number" step="0.001" id="ldg-red" value="0" required></div>
       <div class="modal-actions">
         <button type="button" class="step-btn" style="width:auto;padding:0 14px;" onclick="closeModals()">Cancel</button>
         <button type="submit" class="btn-secondary">Post to Ledger</button>
@@ -298,9 +277,23 @@
     </form>
   </div>
 
+  <!-- MODAL: UPDATE BASELINE AUM / REVENUE / SIP -->
+  <div class="modal-backdrop" id="master-modal">
+    <form class="modal" onsubmit="submitMaster(event)">
+      <h3>Update Baseline Numbers</h3>
+      <div class="field"><label>Current AUM (in Cr)</label><input type="number" step="0.01" id="mst-aum" required></div>
+      <div class="field"><label>Revenue Actual (in Cr)</label><input type="number" step="0.01" id="mst-rev" required></div>
+      <div class="field"><label>SIP Book (in L)</label><input type="number" step="0.01" id="mst-sip" required></div>
+      <div class="modal-actions">
+        <button type="button" class="step-btn" style="width:auto;padding:0 14px;" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="btn-primary">Update Master</button>
+      </div>
+    </form>
+  </div>
+
   <script>
-    // PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL HERE:
-    const APPS_SCRIPT_URL = https://script.google.com/macros/s/AKfycby5KB1uXK8Bj5jsDYIWH7XIKle0hcaW2pyrJUdrPzPqWMxL7IR-TDiIn-xsKPI1VL0X/exec;
+    // PASTE YOUR VERIFIED /exec URL INSIDE THE QUOTES BELOW:
+    const APPS_SCRIPT_URL = https://script.google.com/macros/s/AKfycbyJeI6rrOtKbJ6LyL6kM2_h01qbUI65346eh8FSY7qGGgcsiv3tHQBvcJb8QbXKI8f87w/exec;
 
     const DEFAULT_ACTIVITY_PARAMS = [
       'Client Meetings', 'Product Meetings', 'WILLs', 'DE Audit',
@@ -310,22 +303,69 @@
     let allRMs = [];
     let selectedRMName = null;
 
+    function loadViaJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const callbackName = 'gsCallback_' + Date.now();
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Request timed out after 10s. Verify your Apps Script URL ends in /exec and access is set to "Anyone".'));
+        }, 10000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          delete window[callbackName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[callbackName] = (data) => {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('Blocked by Google login or invalid Web App URL. Redeploy Apps Script with "Who has access: Anyone".'));
+        };
+
+        const separator = url.includes('?') ? '&' : '?';
+        script.src = `${url}${separator}callback=${callbackName}`;
+        document.body.appendChild(script);
+      });
+    }
+
     async function fetchSheetData() {
       setStatus('Syncing with Google Sheet...', '#f59e0b');
-      try {
-        // Fallback to local performance.json if APPS_SCRIPT_URL is not configured yet
-        const endpoint = APPS_SCRIPT_URL.startsWith('http') ? APPS_SCRIPT_URL : 'data/performance.json';
-        const res = await fetch(endpoint);
-        allRMs = await res.json();
+      const mainView = document.getElementById('main-view');
 
+      try {
+        if (!APPS_SCRIPT_URL || !APPS_SCRIPT_URL.startsWith('http')) {
+          throw new Error('APPS_SCRIPT_URL is not configured yet in index.html. Paste your /exec URL into line 244.');
+        }
+
+        const parsed = await loadViaJsonp(APPS_SCRIPT_URL);
+
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          throw new Error('Connected to Google Sheet, but "RM_Master" has 0 rows. Run initializeEverything() in Apps Script.');
+        }
+
+        allRMs = parsed;
         if (!selectedRMName && allRMs.length > 0) {
           selectedRMName = allRMs[0].name;
         }
+
         renderSidebar();
         renderMainView();
         setStatus('● Live Synced with Google Sheet', '#10b981');
+
       } catch (err) {
-        setStatus('⚠ Sync Error — Check Web App URL', '#f43f5e');
+        setStatus('⚠ Sheet Sync Issue', '#f43f5e');
+        mainView.innerHTML = `
+          <div style="background:#19162b; border:1px solid rgba(244,63,94,0.4); border-radius:14px; padding:24px; max-width:620px; margin:20px auto;">
+            <h3 style="color:#f43f5e; margin-bottom:10px;">Google Sheet Connection Diagnostic</h3>
+            <p style="font-size:14px; color:#f3f4f6; line-height:1.6;">${err.message}</p>
+          </div>
+        `;
       }
     }
 
@@ -333,6 +373,7 @@
       const el = document.getElementById('sync-status');
       el.textContent = text;
       el.style.color = color;
+      el.style.borderColor = color;
     }
 
     function renderSidebar() {
@@ -354,14 +395,22 @@
       renderMainView();
     }
 
+    function openMasterModal() {
+      const rm = allRMs.find(r => r.name === selectedRMName);
+      if (!rm) return;
+      document.getElementById('mst-aum').value = rm.aum || 0;
+      document.getElementById('mst-rev').value = rm.revenue || 0;
+      document.getElementById('mst-sip').value = rm.sip || 0;
+      openModal('master-modal');
+    }
+
     function renderMainView() {
       const rm = allRMs.find(r => r.name === selectedRMName);
       if (!rm) return;
 
       const activityMap = {};
       (rm.activity || []).forEach(a => {
-        const key = a.Param || a.param;
-        activityMap[key] = { target: a.Target ?? a.target ?? 1, actual: a.Actual ?? a.actual ?? 0 };
+        activityMap[a.Param] = { target: a.Target ?? 1, actual: a.Actual ?? 0 };
       });
 
       const activityCards = DEFAULT_ACTIVITY_PARAMS.map(param => {
@@ -382,50 +431,41 @@
       }).join('');
 
       const planRows = (rm.plan || []).map(p => {
-        const id = p.Entry_ID || '';
-        const client = p.Client || p.client;
-        const asset = p.Asset || p.asset;
-        const amt = Number(p.Expected_Amt ?? p.expectedAmt ?? 0);
-        const red = Number(p.Expected_Redemption ?? p.expectedRedemption ?? 0);
-        const prob = Number(p.Prob ?? p.prob ?? 100);
+        const amt = Number(p.Expected_Amt || 0);
+        const red = Number(p.Expected_Redemption || 0);
+        const prob = Number(p.Prob || 100);
         const weighted = (amt - red) * (prob / 100);
 
         return `
           <tr>
-            <td><strong>${client}</strong></td>
-            <td class="mono">${asset}</td>
+            <td><strong>${p.Client}</strong></td>
+            <td class="mono">${p.Asset}</td>
             <td class="mono">₹${amt.toFixed(2)} Cr</td>
             <td class="mono" style="color:var(--rose)">₹${red.toFixed(2)} Cr</td>
             <td class="mono">${prob}%</td>
             <td class="mono" style="color:var(--teal)">₹${weighted.toFixed(2)} Cr</td>
             <td>
-              ${id ? `<button class="mini-btn btn-close-deal" onclick="convertPlanToLedger('${id}')">✓ Close Deal</button>
-                      <button class="mini-btn btn-del" onclick="deleteEntry('PLAN', '${id}')">✕</button>` : '<span style="color:var(--sub);font-size:11px;">Static JSON</span>'}
+              <button class="mini-btn btn-close-deal" onclick="convertPlanToLedger('${p.Entry_ID}')">✓ Close Deal</button>
+              <button class="mini-btn btn-del" onclick="deleteEntry('PLAN', '${p.Entry_ID}')">✕</button>
             </td>
           </tr>
         `;
       }).join('') || `<tr><td colspan="7" style="text-align:center;color:var(--sub);">No pipeline deals added yet. Click "+ Add Pipeline Deal" above.</td></tr>`;
 
       const ledgerRows = (rm.ledger || []).map(l => {
-        const id = l.Entry_ID || '';
-        const client = l.Client || l.client;
-        const asset = l.Asset || l.asset;
-        const month = l.Month || l.month;
-        const pur = Number(l.Purchase ?? l.purchase ?? 0);
-        const red = Number(l.Redemption ?? l.redemption ?? 0);
+        const pur = Number(l.Purchase || 0);
+        const red = Number(l.Redemption || 0);
         const net = pur - red;
 
         return `
           <tr>
-            <td><strong>${client}</strong></td>
-            <td class="mono">${asset}</td>
-            <td>${month}</td>
+            <td><strong>${l.Client}</strong></td>
+            <td class="mono">${l.Asset}</td>
+            <td>${l.Month}</td>
             <td class="mono" style="color:var(--emerald)">₹${pur.toFixed(3)} Cr</td>
             <td class="mono" style="color:var(--rose)">₹${red.toFixed(3)} Cr</td>
             <td class="mono" style="font-weight:700;">₹${net.toFixed(3)} Cr</td>
-            <td>
-              ${id ? `<button class="mini-btn btn-del" onclick="deleteEntry('LEDGER', '${id}')">✕</button>` : ''}
-            </td>
+            <td><button class="mini-btn btn-del" onclick="deleteEntry('LEDGER', '${l.Entry_ID}')">✕</button></td>
           </tr>
         `;
       }).join('') || `<tr><td colspan="7" style="text-align:center;color:var(--sub);">No ledger entries logged yet.</td></tr>`;
@@ -434,9 +474,10 @@
         <div class="header-bar">
           <div>
             <h2 style="font-size:22px;">${rm.name}</h2>
-            <div style="font-size:12px;color:var(--sub);margin-top:2px;">Direct Web Entry Mode — All changes save straight to Google Sheets</div>
+            <div style="font-size:12px;color:var(--sub);margin-top:2px;">Direct Web Entry Mode — Saves straight to Google Sheets</div>
           </div>
-          <div style="display:flex;gap:10px;">
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button class="btn-ghost" onclick="openMasterModal()">✎ Edit AUM / Rev / SIP</button>
             <button class="btn-primary" onclick="openModal('plan-modal')">+ Add Pipeline Deal</button>
             <button class="btn-secondary" onclick="openModal('ledger-modal')">+ Log Transaction</button>
           </div>
@@ -451,7 +492,7 @@
           <div class="kpi-card">
             <div class="kpi-label">Realized Net Mob</div>
             <div class="kpi-val" style="color:var(--emerald)">₹${Number(rm.netMob || 0).toFixed(2)} Cr</div>
-            <div class="kpi-sub">Auto-summed from Ledger</div>
+            <div class="kpi-sub">Target: ₹${Number(rm.netMobTarget || 0).toFixed(0)} Cr</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Weighted Pipeline</div>
@@ -493,16 +534,14 @@
     }
 
     async function postToSheet(payload) {
-      if (!APPS_SCRIPT_URL.startsWith('http')) {
-        alert('Please paste your deployed Google Apps Script Web App URL into APPS_SCRIPT_URL inside index.html first.');
-        return;
-      }
       setStatus('Saving to Google Sheet...', '#f59e0b');
       await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
         body: JSON.stringify(payload)
       });
-      await fetchSheetData();
+      setTimeout(fetchSheetData, 1200);
     }
 
     function openModal(id) { document.getElementById(id).classList.add('open'); }
@@ -536,6 +575,18 @@
         redemption: document.getElementById('ldg-red').value
       });
       e.target.reset();
+    }
+
+    async function submitMaster(e) {
+      e.preventDefault();
+      closeModals();
+      await postToSheet({
+        action: 'UPDATE_MASTER',
+        rmName: selectedRMName,
+        aum: document.getElementById('mst-aum').value,
+        revenue: document.getElementById('mst-rev').value,
+        sip: document.getElementById('mst-sip').value
+      });
     }
 
     async function convertPlanToLedger(entryId) {
