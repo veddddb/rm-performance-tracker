@@ -686,7 +686,7 @@
       .mob-tab-icon { font-size: 18px; line-height: 1; }
     }
 
-    /* Apple Bottom-Sheet / Center Modals */
+    /* Apple Bottom-Sheet / Center Modals + Batch Entry Cards */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -704,33 +704,37 @@
       border: 1px solid var(--border-strong);
       border-radius: 24px;
       width: 100%;
-      max-width: 450px;
+      max-width: 460px;
       padding: 24px;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      max-height: 88vh;
+      max-height: 90vh;
       overflow-y: auto;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
     }
+    .modal-sheet.wide-sheet {
+      max-width: 680px;
+    }
     @media (max-width: 600px) {
       .modal-backdrop { align-items: flex-end; padding: 0; }
-      .modal-sheet {
+      .modal-sheet, .modal-sheet.wide-sheet {
         border-radius: 24px 24px 0 0;
         max-width: 100%;
         padding-bottom: calc(24px + env(safe-area-inset-bottom));
       }
     }
     .field { display: flex; flex-direction: column; gap: 6px; }
-    .field label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .field label { font-size: 11px; font-weight: 600; color: var(--text-secondary); }
     .field input, .field select {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 15px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
       outline: none;
+      width: 100%;
     }
     .field input:focus, .field select:focus { border-color: var(--accent); }
     .hint-box {
@@ -749,6 +753,67 @@
     }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .modal-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+
+    /* Multi-Row Batch Builder Cards */
+    .batch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 52vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .batch-row-card {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .batch-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .batch-row-num {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .batch-grid-top {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 8px;
+    }
+    .batch-grid-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 8px;
+    }
+    @media (max-width: 540px) {
+      .batch-grid-top, .batch-grid-bottom {
+        grid-template-columns: 1fr 1fr;
+      }
+      .batch-grid-bottom > :last-child {
+        grid-column: span 2;
+      }
+    }
+    .batch-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(10, 132, 255, 0.1);
+      border: 1px solid rgba(10, 132, 255, 0.25);
+      border-radius: 12px;
+      font-size: 12px;
+    }
   </style>
 </head>
 <body>
@@ -815,87 +880,36 @@
     </form>
   </div>
 
-  <!-- MODAL: NET MOB PLAN ENTRY -->
+  <!-- MODAL: MULTI-CLIENT NET MOB PLAN ENTRY -->
   <div class="modal-backdrop" id="plan-modal">
-    <form class="modal-sheet" onsubmit="submitPlan(event)">
-      <h3 id="plan-modal-title" style="font-size:20px;">Add Net Mob Plan</h3>
+    <form class="modal-sheet wide-sheet" onsubmit="submitPlan(event)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <h3 id="plan-modal-title" style="font-size:20px;">Add Net Mob Plan</h3>
+        <button type="button" id="plan-add-row-btn" class="btn-apple-secondary" style="padding:7px 14px;font-size:12px;" onclick="addPlanDraftRow()">+ Add Another Client</button>
+      </div>
       <input type="hidden" id="plan-entry-id">
-      <div class="field"><label>Client Name</label><input type="text" id="plan-client" placeholder="e.g. Kothari" required></div>
-      <div class="field">
-        <label>Asset Class</label>
-        <select id="plan-asset">
-          <option value="MF">Mutual Funds (MF)</option>
-          <option value="SP">Structured Products (SP)</option>
-          <option value="NSP">New Structured Product (NSP)</option>
-          <option value="EMF">Equity Mutual Fund (EMF)</option>
-          <option value="AR Shares">AR Shares</option>
-          <option value="Leverage">Leverage</option>
-          <option value="Others">Others</option>
-        </select>
-      </div>
-      <div class="field-row">
-        <div class="field"><label>Planned Inflow (Cr)</label><input type="number" step="0.001" id="plan-amt" placeholder="0.00" required></div>
-        <div class="field"><label>Planned Redemp. (Cr)</label><input type="number" step="0.001" id="plan-red" value="0"></div>
-      </div>
-      <div class="field">
-        <label>Conviction / Buffer</label>
-        <select id="plan-prob">
-          <option value="100">100% — Committed</option>
-          <option value="80" selected>80% — High Conviction</option>
-          <option value="50">50% — In Discussion</option>
-          <option value="40">40% — Early Stage</option>
-          <option value="0">BUFFER — 0% Upside Pool</option>
-        </select>
-      </div>
+      <div id="plan-batch-list" class="batch-list"></div>
+      <div id="plan-batch-summary" class="batch-summary-bar"></div>
       <div class="modal-actions" style="justify-content:flex-end;">
         <button type="button" class="btn-apple-secondary" onclick="closeModals()">Cancel</button>
-        <button type="submit" class="btn-apple-primary">Save Entry</button>
+        <button type="submit" id="plan-submit-btn" class="btn-apple-primary">Save Plan</button>
       </div>
     </form>
   </div>
 
-  <!-- MODAL: REALIZED LEDGER ENTRY -->
+  <!-- MODAL: MULTI-ENTRY REALIZED LEDGER -->
   <div class="modal-backdrop" id="ledger-modal">
-    <form class="modal-sheet" onsubmit="submitLedger(event)">
-      <h3 id="ledger-modal-title" style="font-size:20px;">Log Transaction</h3>
+    <form class="modal-sheet wide-sheet" onsubmit="submitLedger(event)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <h3 id="ledger-modal-title" style="font-size:20px;">Log Realized Transactions</h3>
+        <button type="button" id="ldg-add-row-btn" class="btn-apple-secondary" style="padding:7px 14px;font-size:12px;" onclick="addLedgerDraftRow()">+ Add Another Entry</button>
+      </div>
       <input type="hidden" id="ldg-entry-id">
-      <div class="field"><label>Client Name</label><input type="text" id="ldg-client" placeholder="e.g. Murali" required></div>
-      <div class="field-row">
-        <div class="field">
-          <label>Asset Class</label>
-          <select id="ldg-asset">
-            <option value="MF">Mutual Funds (MF)</option>
-            <option value="SP">Structured Products (SP)</option>
-            <option value="NSP">New Structured Product (NSP)</option>
-            <option value="EMF">Equity Mutual Fund (EMF)</option>
-            <option value="Shares">AR Shares</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Month</label>
-          <select id="ldg-month">
-            <option value="April 2026">April 2026</option>
-            <option value="May 2026">May 2026</option>
-            <option value="June 2026">June 2026</option>
-            <option value="July 2026">July 2026</option>
-            <option value="August 2026">August 2026</option>
-            <option value="September 2026">September 2026</option>
-            <option value="October 2026">October 2026</option>
-            <option value="November 2026" selected>November 2026</option>
-            <option value="December 2026">December 2026</option>
-            <option value="January 2027">January 2027</option>
-            <option value="February 2027">February 2027</option>
-            <option value="March 2027">March 2027</option>
-          </select>
-        </div>
-      </div>
-      <div class="field-row">
-        <div class="field"><label>Purchase (Cr)</label><input type="number" step="0.0001" id="ldg-pur" value="0" required></div>
-        <div class="field"><label>Redemption (Cr)</label><input type="number" step="0.0001" id="ldg-red" value="0" required></div>
-      </div>
+      <div id="ldg-batch-list" class="batch-list"></div>
+      <div id="ldg-batch-summary" class="batch-summary-bar"></div>
       <div class="modal-actions" style="justify-content:flex-end;">
         <button type="button" class="btn-apple-secondary" onclick="closeModals()">Cancel</button>
-        <button type="submit" class="btn-apple-primary">Save</button>
+        <button type="submit" id="ldg-submit-btn" class="btn-apple-primary">Save Entries</button>
       </div>
     </form>
   </div>
@@ -978,7 +992,6 @@
     const NOW_DATE = new Date();
     const CURRENT_MONTH_LABEL = NOW_DATE.toLocaleString('en-US', { month: 'long', year: 'numeric' });
 
-    // Indian Financial Year ends March 31, 2027 (month index 2 = March)
     function getRemainingMonthsToMar2027() {
       const diff = (2027 - NOW_DATE.getFullYear()) * 12 + (2 - NOW_DATE.getMonth()) + 1;
       return Math.max(1, diff);
@@ -1006,11 +1019,19 @@
     let planSearch = '';
     let ledgerSearch = '';
     let ledgerMonthFilter = 'ALL';
-    let ledgerAssetFilters = []; // Empty = ALL products; otherwise array of selected asset strings
+    let ledgerAssetFilters = [];
     let podFilter = 'ALL';
 
     let sessionPin = sessionStorage.getItem('tp_active_pin') || '';
     let pendingActionCallback = null;
+
+    function escHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
     function getActiveRMs() {
       return allRMs.filter(r => String(r.status || 'Active').toLowerCase() !== 'inactive');
@@ -1020,9 +1041,6 @@
       return String(fullName || '').trim().split(/\s+/)[0];
     }
 
-    // Resolves effective team pod:
-    // An RM leads "Team [FirstName]" ONLY while at least 1 active subordinate reports under them.
-    // If 0 RMs report under them (e.g., after deleting or moving the subordinate), they revert to Team Piyush.
     function resolveEffectivePod(rm, activeRMs) {
       const first = getFirstName(rm.name);
       const ownTeamLabel = `Team ${first}`;
@@ -1047,7 +1065,6 @@
       return pod.toLowerCase() === `team ${first}`;
     }
 
-    // Builds allowed team options strictly from existing Active RMs
     function getAllowedTeamOptions(currentPodValue = '') {
       const activeRMs = getActiveRMs();
       const teamSet = new Set(['Team Piyush']);
@@ -1171,8 +1188,6 @@
 
     function renderNavigation() {
       const activeRMs = getActiveRMs();
-
-      // Group RMs by their effective teamPod so promoted leaders appear exclusively under their own team
       const groupedByPod = {};
       activeRMs.forEach(rm => {
         const pod = resolveEffectivePod(rm, activeRMs);
@@ -1213,7 +1228,6 @@
 
       sb.innerHTML = sidebarHTML;
 
-      // Mobile Horizontal Pill Strip
       const strip = document.getElementById('mobile-rm-strip');
       strip.innerHTML = `
         <button class="rm-chip ${selectedRMName === 'SUMMARY' ? 'active' : ''}" onclick="selectRM('SUMMARY')">All Teams</button>
@@ -1224,7 +1238,6 @@
         `).join('')}
       `;
 
-      // Mobile Bottom App Bar visibility
       const mobBar = document.getElementById('mobile-tab-bar');
       if (window.innerWidth <= 860 && selectedRMName !== 'SUMMARY') {
         mobBar.style.display = 'flex';
@@ -1633,9 +1646,9 @@
         return `
           <div class="deal-row">
             <div>
-              <div class="deal-client">${p.Client}</div>
+              <div class="deal-client">${escHtml(p.Client)}</div>
               <div class="deal-meta">
-                <span class="tag-pill">${p.Asset}</span>
+                <span class="tag-pill">${escHtml(p.Asset)}</span>
                 ${isBuffer ? `<span class="tag-pill tag-buffer">BUFFER (0%)</span>` : `<span>${prob}% conviction</span>`}
                 ${red > 0 ? `<span style="color:var(--rose);">Redemp: ₹${red.toFixed(2)}Cr</span>` : ''}
               </div>
@@ -1661,7 +1674,7 @@
         <div class="list-panel">
           <div class="list-panel-head">
             <div style="font-weight:700;font-size:15px;">${CURRENT_MONTH_LABEL} Net Mob Plan</div>
-            <input class="search-pill" type="text" placeholder="Filter client or asset..." value="${planSearch}" oninput="planSearch=this.value;renderMainView();">
+            <input class="search-pill" type="text" placeholder="Filter client or asset..." value="${escHtml(planSearch)}" oninput="planSearch=this.value;renderMainView();">
           </div>
           <div class="deal-list">${rows}</div>
         </div>
@@ -1685,7 +1698,6 @@
         return matchAsset && matchText && matchMonth;
       });
 
-      // Compute totals for the currently selected product/month filters
       let sumPurchase = 0;
       let sumRedemption = 0;
       filtered.forEach(l => {
@@ -1700,7 +1712,7 @@
           <button type="button" class="prod-chip ${ledgerAssetFilters.length === 0 ? 'active' : ''}" onclick="toggleLedgerAssetFilter('ALL')">All (${fullLedger.length})</button>
           ${availableAssets.map(asset => {
             const isActive = ledgerAssetFilters.includes(asset);
-            return `<button type="button" class="prod-chip ${isActive ? 'active' : ''}" onclick="toggleLedgerAssetFilter('${asset.replace(/'/g, "\\'")}')">${asset}</button>`;
+            return `<button type="button" class="prod-chip ${isActive ? 'active' : ''}" onclick="toggleLedgerAssetFilter('${asset.replace(/'/g, "\\'")}')">${escHtml(asset)}</button>`;
           }).join('')}
         </div>
       ` : '';
@@ -1713,7 +1725,7 @@
         <div class="filtered-totals-bar">
           <div>
             <div class="ft-label">Selection (${filtered.length} entries)</div>
-            <div class="ft-val" style="font-size:13px;color:var(--accent);margin-top:4px;">${activeFilterLabel}${ledgerMonthFilter !== 'ALL' ? ` · ${ledgerMonthFilter}` : ''}</div>
+            <div class="ft-val" style="font-size:13px;color:var(--accent);margin-top:4px;">${escHtml(activeFilterLabel)}${ledgerMonthFilter !== 'ALL' ? ` · ${ledgerMonthFilter}` : ''}</div>
           </div>
           <div>
             <div class="ft-label">Gross Inflow</div>
@@ -1740,10 +1752,10 @@
         return `
           <div class="deal-row">
             <div>
-              <div class="deal-client">${l.Client}</div>
+              <div class="deal-client">${escHtml(l.Client)}</div>
               <div class="deal-meta">
-                <span class="tag-pill">${l.Asset}</span>
-                <span>${l.Month}</span>
+                <span class="tag-pill">${escHtml(l.Asset)}</span>
+                <span>${escHtml(l.Month)}</span>
               </div>
             </div>
             <div class="deal-right">
@@ -1772,7 +1784,7 @@
             <div style="font-weight:700;font-size:15px;">Realized Ledger</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <select class="search-pill" onchange="ledgerMonthFilter=this.value;renderMainView();">${monthOptions}</select>
-              <input class="search-pill" type="text" placeholder="Search client..." value="${ledgerSearch}" oninput="ledgerSearch=this.value;renderMainView();">
+              <input class="search-pill" type="text" placeholder="Search client..." value="${escHtml(ledgerSearch)}" oninput="ledgerSearch=this.value;renderMainView();">
             </div>
           </div>
           ${productChipsHTML}
@@ -1822,14 +1834,117 @@
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
 
+    /* ============================================================
+       MULTI-ROW BATCH BUILDER: NET MOB PLAN
+       ============================================================ */
+    let planDraftRows = [];
+
+    function syncPlanDraftFromDOM() {
+      const cards = document.querySelectorAll('#plan-batch-list .batch-row-card');
+      cards.forEach((card, idx) => {
+        if (!planDraftRows[idx]) return;
+        planDraftRows[idx].client = card.querySelector('.p-client').value;
+        planDraftRows[idx].asset = card.querySelector('.p-asset').value;
+        planDraftRows[idx].amt = card.querySelector('.p-amt').value;
+        planDraftRows[idx].red = card.querySelector('.p-red').value;
+        planDraftRows[idx].prob = card.querySelector('.p-prob').value;
+      });
+    }
+
+    function updatePlanBatchSummary() {
+      syncPlanDraftFromDOM();
+      let weightedTotal = 0;
+      let bufferTotal = 0;
+      planDraftRows.forEach(r => {
+        const net = Number(r.amt || 0) - Number(r.red || 0);
+        const prob = Number(r.prob ?? 80);
+        if (prob === 0) bufferTotal += net;
+        else weightedTotal += net * (prob / 100);
+      });
+      const isEdit = Boolean(document.getElementById('plan-entry-id').value);
+      document.getElementById('plan-batch-summary').innerHTML = `
+        <span><strong>${planDraftRows.length}</strong> ${planDraftRows.length === 1 ? 'client' : 'clients'} queued</span>
+        <span class="num">Weighted Net: <strong style="color:var(--emerald);">₹${weightedTotal.toFixed(2)} Cr</strong> · Buffer: <strong style="color:var(--amber);">₹${bufferTotal.toFixed(2)} Cr</strong></span>
+      `;
+      document.getElementById('plan-submit-btn').textContent = isEdit
+        ? 'Update Entry'
+        : `Save ${planDraftRows.length} ${planDraftRows.length === 1 ? 'Client' : 'Clients'}`;
+    }
+
+    function renderPlanDraftRows() {
+      const isEdit = Boolean(document.getElementById('plan-entry-id').value);
+      const assetOpts = ['MF', 'SP', 'NSP', 'EMF', 'AR Shares', 'Leverage', 'Others'];
+      const probOpts = [
+        { v: '100', l: '100% — Committed' },
+        { v: '80', l: '80% — High Conviction' },
+        { v: '50', l: '50% — In Discussion' },
+        { v: '40', l: '40% — Early Stage' },
+        { v: '0', l: 'BUFFER — 0% Upside' }
+      ];
+
+      document.getElementById('plan-batch-list').innerHTML = planDraftRows.map((row, idx) => `
+        <div class="batch-row-card">
+          <div class="batch-row-head">
+            <span class="batch-row-num">Client #${idx + 1}</span>
+            ${(!isEdit && planDraftRows.length > 1)
+              ? `<button type="button" class="icon-action" style="width:26px;height:26px;font-size:11px;color:var(--rose);" onclick="removePlanDraftRow(${idx})">✕</button>`
+              : ''}
+          </div>
+          <div class="batch-grid-top">
+            <div class="field">
+              <label>Client Name</label>
+              <input type="text" class="p-client" placeholder="e.g. Kothari" value="${escHtml(row.client)}" oninput="updatePlanBatchSummary()" required>
+            </div>
+            <div class="field">
+              <label>Asset Class</label>
+              <select class="p-asset" onchange="updatePlanBatchSummary()">
+                ${assetOpts.map(a => `<option value="${a}" ${row.asset === a ? 'selected' : ''}>${a}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="batch-grid-bottom">
+            <div class="field">
+              <label>Inflow (Cr)</label>
+              <input type="number" step="0.001" class="p-amt" placeholder="0.00" value="${escHtml(row.amt)}" oninput="updatePlanBatchSummary()" required>
+            </div>
+            <div class="field">
+              <label>Redemp. (Cr)</label>
+              <input type="number" step="0.001" class="p-red" value="${escHtml(row.red)}" oninput="updatePlanBatchSummary()">
+            </div>
+            <div class="field">
+              <label>Probability</label>
+              <select class="p-prob" onchange="updatePlanBatchSummary()">
+                ${probOpts.map(o => `<option value="${o.v}" ${String(row.prob) === o.v ? 'selected' : ''}>${o.l}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      updatePlanBatchSummary();
+    }
+
+    function addPlanDraftRow() {
+      syncPlanDraftFromDOM();
+      const lastAsset = planDraftRows.length > 0 ? planDraftRows[planDraftRows.length - 1].asset : 'MF';
+      planDraftRows.push({ client: '', asset: lastAsset, amt: '', red: '0', prob: '80' });
+      renderPlanDraftRows();
+      const list = document.getElementById('plan-batch-list');
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function removePlanDraftRow(idx) {
+      syncPlanDraftFromDOM();
+      planDraftRows.splice(idx, 1);
+      renderPlanDraftRows();
+    }
+
     function openAddPlanModal() {
-      document.getElementById('plan-modal-title').textContent = `New ${CURRENT_MONTH_LABEL} Plan`;
+      document.getElementById('plan-modal-title').textContent = `Add ${CURRENT_MONTH_LABEL} Plan`;
       document.getElementById('plan-entry-id').value = '';
-      document.getElementById('plan-client').value = '';
-      document.getElementById('plan-asset').value = 'MF';
-      document.getElementById('plan-amt').value = '';
-      document.getElementById('plan-red').value = '0';
-      document.getElementById('plan-prob').value = '80';
+      document.getElementById('plan-add-row-btn').style.display = 'inline-block';
+      planDraftRows = [{ client: '', asset: 'MF', amt: '', red: '0', prob: '80' }];
+      renderPlanDraftRows();
       openModal('plan-modal');
     }
 
@@ -1839,22 +1954,121 @@
       if (!item) return;
       document.getElementById('plan-modal-title').textContent = 'Edit Plan Entry';
       document.getElementById('plan-entry-id').value = item.Entry_ID;
-      document.getElementById('plan-client').value = item.Client;
-      document.getElementById('plan-asset').value = item.Asset;
-      document.getElementById('plan-amt').value = item.Expected_Amt;
-      document.getElementById('plan-red').value = item.Expected_Redemption || 0;
-      document.getElementById('plan-prob').value = String(item.Prob ?? 80);
+      document.getElementById('plan-add-row-btn').style.display = 'none';
+      planDraftRows = [{
+        client: item.Client,
+        asset: item.Asset,
+        amt: String(item.Expected_Amt),
+        red: String(item.Expected_Redemption || 0),
+        prob: String(item.Prob ?? 80)
+      }];
+      renderPlanDraftRows();
       openModal('plan-modal');
     }
 
+    /* ============================================================
+       MULTI-ROW BATCH BUILDER: REALIZED LEDGER
+       ============================================================ */
+    let ledgerDraftRows = [];
+
+    function syncLedgerDraftFromDOM() {
+      const cards = document.querySelectorAll('#ldg-batch-list .batch-row-card');
+      cards.forEach((card, idx) => {
+        if (!ledgerDraftRows[idx]) return;
+        ledgerDraftRows[idx].client = card.querySelector('.l-client').value;
+        ledgerDraftRows[idx].asset = card.querySelector('.l-asset').value;
+        ledgerDraftRows[idx].month = card.querySelector('.l-month').value;
+        ledgerDraftRows[idx].pur = card.querySelector('.l-pur').value;
+        ledgerDraftRows[idx].red = card.querySelector('.l-red').value;
+      });
+    }
+
+    function updateLedgerBatchSummary() {
+      syncLedgerDraftFromDOM();
+      let grossIn = 0;
+      let grossOut = 0;
+      ledgerDraftRows.forEach(r => {
+        grossIn += Number(r.pur || 0);
+        grossOut += Number(r.red || 0);
+      });
+      const net = grossIn - grossOut;
+      const isEdit = Boolean(document.getElementById('ldg-entry-id').value);
+      document.getElementById('ldg-batch-summary').innerHTML = `
+        <span><strong>${ledgerDraftRows.length}</strong> ${ledgerDraftRows.length === 1 ? 'entry' : 'entries'} queued</span>
+        <span class="num">In: <strong>₹${grossIn.toFixed(3)}</strong> · Out: <strong>₹${grossOut.toFixed(3)}</strong> · Net: <strong style="color:${net >= 0 ? 'var(--emerald)' : 'var(--rose)'};">${net >= 0 ? '+' : ''}₹${net.toFixed(3)} Cr</strong></span>
+      `;
+      document.getElementById('ldg-submit-btn').textContent = isEdit
+        ? 'Update Entry'
+        : `Save ${ledgerDraftRows.length} ${ledgerDraftRows.length === 1 ? 'Entry' : 'Entries'}`;
+    }
+
+    function renderLedgerDraftRows() {
+      const isEdit = Boolean(document.getElementById('ldg-entry-id').value);
+      const assetOpts = ['MF', 'SP', 'NSP', 'EMF', 'Shares', 'Leverage', 'Others'];
+
+      document.getElementById('ldg-batch-list').innerHTML = ledgerDraftRows.map((row, idx) => `
+        <div class="batch-row-card">
+          <div class="batch-row-head">
+            <span class="batch-row-num">Transaction #${idx + 1}</span>
+            ${(!isEdit && ledgerDraftRows.length > 1)
+              ? `<button type="button" class="icon-action" style="width:26px;height:26px;font-size:11px;color:var(--rose);" onclick="removeLedgerDraftRow(${idx})">✕</button>`
+              : ''}
+          </div>
+          <div class="batch-grid-top">
+            <div class="field">
+              <label>Client Name</label>
+              <input type="text" class="l-client" placeholder="e.g. Murali" value="${escHtml(row.client)}" oninput="updateLedgerBatchSummary()" required>
+            </div>
+            <div class="field">
+              <label>Asset Class</label>
+              <select class="l-asset" onchange="updateLedgerBatchSummary()">
+                ${assetOpts.map(a => `<option value="${a}" ${row.asset === a ? 'selected' : ''}>${a}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="batch-grid-bottom">
+            <div class="field">
+              <label>Purchase (Cr)</label>
+              <input type="number" step="0.0001" class="l-pur" value="${escHtml(row.pur)}" oninput="updateLedgerBatchSummary()" required>
+            </div>
+            <div class="field">
+              <label>Redemp. (Cr)</label>
+              <input type="number" step="0.0001" class="l-red" value="${escHtml(row.red)}" oninput="updateLedgerBatchSummary()" required>
+            </div>
+            <div class="field">
+              <label>Month</label>
+              <select class="l-month" onchange="updateLedgerBatchSummary()">
+                ${FY_MONTHS.map(m => `<option value="${m}" ${row.month === m ? 'selected' : ''}>${m}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      updateLedgerBatchSummary();
+    }
+
+    function addLedgerDraftRow() {
+      syncLedgerDraftFromDOM();
+      const last = ledgerDraftRows[ledgerDraftRows.length - 1] || { asset: 'MF', month: CURRENT_MONTH_LABEL };
+      ledgerDraftRows.push({ client: '', asset: last.asset, month: last.month, pur: '0', red: '0' });
+      renderLedgerDraftRows();
+      const list = document.getElementById('ldg-batch-list');
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function removeLedgerDraftRow(idx) {
+      syncLedgerDraftFromDOM();
+      ledgerDraftRows.splice(idx, 1);
+      renderLedgerDraftRows();
+    }
+
     function openAddLedgerModal() {
-      document.getElementById('ledger-modal-title').textContent = 'Log Transaction';
+      document.getElementById('ledger-modal-title').textContent = 'Log Realized Transactions';
       document.getElementById('ldg-entry-id').value = '';
-      document.getElementById('ldg-client').value = '';
-      document.getElementById('ldg-asset').value = 'MF';
-      document.getElementById('ldg-month').value = CURRENT_MONTH_LABEL;
-      document.getElementById('ldg-pur').value = '0';
-      document.getElementById('ldg-red').value = '0';
+      document.getElementById('ldg-add-row-btn').style.display = 'inline-block';
+      ledgerDraftRows = [{ client: '', asset: 'MF', month: CURRENT_MONTH_LABEL, pur: '0', red: '0' }];
+      renderLedgerDraftRows();
       openModal('ledger-modal');
     }
 
@@ -1864,14 +2078,22 @@
       if (!item) return;
       document.getElementById('ledger-modal-title').textContent = 'Edit Transaction';
       document.getElementById('ldg-entry-id').value = item.Entry_ID;
-      document.getElementById('ldg-client').value = item.Client;
-      document.getElementById('ldg-asset').value = item.Asset;
-      document.getElementById('ldg-month').value = item.Month;
-      document.getElementById('ldg-pur').value = item.Purchase;
-      document.getElementById('ldg-red').value = item.Redemption;
+      document.getElementById('ldg-add-row-btn').style.display = 'none';
+      const normalizedMonth = FY_MONTHS.find(m => m.toLowerCase() === String(item.Month).trim().toLowerCase() || m.toLowerCase().startsWith(String(item.Month).trim().toLowerCase() + ' ')) || CURRENT_MONTH_LABEL;
+      ledgerDraftRows = [{
+        client: item.Client,
+        asset: item.Asset,
+        month: normalizedMonth,
+        pur: String(item.Purchase),
+        red: String(item.Redemption)
+      }];
+      renderLedgerDraftRows();
       openModal('ledger-modal');
     }
 
+    /* ============================================================
+       MASTER & ROSTER MODALS
+       ============================================================ */
     function openMasterModal() {
       const rm = allRMs.find(r => r.name === selectedRMName);
       if (!rm) return;
@@ -1956,8 +2178,6 @@
         netMobTarget: document.getElementById('rst-mob-t').value
       });
 
-      // If an advisor was assigned under an existing RM's team (e.g., "Team Majid"),
-      // automatically promote that existing RM ("Majid") out of their old team to lead "Team Majid"
       const leaderRM = allRMs.find(r => `Team ${getFirstName(r.name)}`.toLowerCase() === chosenPod.toLowerCase());
       if (leaderRM && leaderRM.name !== newName && String(leaderRM.teamPod || '').toLowerCase() !== chosenPod.toLowerCase()) {
         await postToSheet({
@@ -1983,34 +2203,76 @@
 
     async function submitPlan(e) {
       e.preventDefault();
-      closeModals();
+      syncPlanDraftFromDOM();
       const entryId = document.getElementById('plan-entry-id').value;
-      await postToSheet({
-        action: entryId ? 'EDIT_PLAN' : 'ADD_PLAN',
-        entryId,
-        rmName: selectedRMName,
-        client: document.getElementById('plan-client').value,
-        asset: document.getElementById('plan-asset').value,
-        expectedAmt: document.getElementById('plan-amt').value,
-        expectedRedemption: document.getElementById('plan-red').value,
-        prob: document.getElementById('plan-prob').value
-      });
+      closeModals();
+
+      if (entryId) {
+        const row = planDraftRows[0];
+        await postToSheet({
+          action: 'EDIT_PLAN',
+          entryId,
+          rmName: selectedRMName,
+          client: row.client.trim(),
+          asset: row.asset,
+          expectedAmt: row.amt,
+          expectedRedemption: row.red,
+          prob: row.prob
+        });
+      } else {
+        const cleanEntries = planDraftRows
+          .filter(r => r.client && r.client.trim())
+          .map(r => ({
+            client: r.client.trim(),
+            asset: r.asset,
+            expectedAmt: r.amt,
+            expectedRedemption: r.red,
+            prob: r.prob
+          }));
+        if (cleanEntries.length === 0) return;
+        await postToSheet({
+          action: 'ADD_PLAN_BATCH',
+          rmName: selectedRMName,
+          entries: cleanEntries
+        });
+      }
     }
 
     async function submitLedger(e) {
       e.preventDefault();
-      closeModals();
+      syncLedgerDraftFromDOM();
       const entryId = document.getElementById('ldg-entry-id').value;
-      await postToSheet({
-        action: entryId ? 'EDIT_LEDGER' : 'ADD_LEDGER',
-        entryId,
-        rmName: selectedRMName,
-        client: document.getElementById('ldg-client').value,
-        asset: document.getElementById('ldg-asset').value,
-        month: document.getElementById('ldg-month').value,
-        purchase: document.getElementById('ldg-pur').value,
-        redemption: document.getElementById('ldg-red').value
-      });
+      closeModals();
+
+      if (entryId) {
+        const row = ledgerDraftRows[0];
+        await postToSheet({
+          action: 'EDIT_LEDGER',
+          entryId,
+          rmName: selectedRMName,
+          client: row.client.trim(),
+          asset: row.asset,
+          month: row.month,
+          purchase: row.pur,
+          redemption: row.red
+        });
+      } else {
+        const cleanEntries = ledgerDraftRows
+          .filter(r => r.client && r.client.trim())
+          .map(r => ({
+            client: r.client.trim(),
+            asset: r.asset,
+            month: r.month,
+            purchase: r.pur,
+            redemption: r.red
+          }));
+        if (cleanEntries.length === 0) return;
+        await postToSheet({
+          action: 'ADD_LEDGER_BATCH',
+          rmName: selectedRMName,
+          entries: cleanEntries
+        });
+      }
     }
 
     async function submitMaster(e) {
