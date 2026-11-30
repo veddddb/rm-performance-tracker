@@ -12,7 +12,6 @@
       --bg: #000000;
       --surface: #111113;
       --surface-elevated: #1c1c1e;
-      --surface-glass: rgba(28, 28, 30, 0.78);
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.14);
       --accent: #0a84ff;
@@ -133,7 +132,7 @@
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       position: sticky;
       top: 60px;
       height: calc(100vh - 60px);
@@ -145,14 +144,14 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-tertiary);
-      padding: 8px 12px 4px;
+      padding: 12px 12px 4px;
     }
     .nav-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       width: 100%;
-      padding: 12px 14px;
+      padding: 11px 14px;
       border-radius: var(--radius-sm);
       border: 1px solid transparent;
       background: transparent;
@@ -248,6 +247,18 @@
       transition: transform 0.15s ease;
     }
     .btn-apple-secondary:active { transform: scale(0.97); }
+    .btn-apple-danger {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: 1px solid rgba(255, 69, 58, 0.35);
+      padding: 10px 16px;
+      border-radius: 99px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .btn-apple-danger:active { transform: scale(0.97); }
 
     .btn-lock-toggle {
       display: inline-flex;
@@ -272,7 +283,7 @@
       border: 1px solid rgba(48, 209, 88, 0.35);
     }
 
-    /* Segmented Control (Desktop Sub-Navigation) */
+    /* Segmented Control */
     .segmented-bar {
       display: inline-flex;
       background: var(--surface);
@@ -367,10 +378,40 @@
       color: var(--emerald);
     }
 
-    /* Front-Page Team Roster Cards */
+    /* Separate Team Sections on Main Dashboard */
+    .team-pod-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .team-pod-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .team-pod-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .team-pod-stats {
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
     .rm-summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
       gap: 16px;
     }
     .rm-scorecard {
@@ -466,9 +507,7 @@
       gap: 14px;
       margin-left: auto;
     }
-    .deal-amount {
-      text-align: right;
-    }
+    .deal-amount { text-align: right; }
     .icon-action {
       width: 32px;
       height: 32px;
@@ -616,7 +655,7 @@
       border: 1px solid var(--border-strong);
       border-radius: 24px;
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       padding: 24px;
       display: flex;
       flex-direction: column;
@@ -645,6 +684,14 @@
       outline: none;
     }
     .field input:focus, .field select:focus { border-color: var(--accent); }
+    .hint-box {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 10px 12px;
+      border-radius: 10px;
+      line-height: 1.45;
+    }
     .pin-input {
       font-family: 'JetBrains Mono', monospace;
       font-size: 24px !important;
@@ -652,7 +699,7 @@
       text-align: center;
     }
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+    .modal-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
@@ -712,7 +759,7 @@
         <input type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" id="pin-code-input" class="pin-input" placeholder="••••••" required>
       </div>
       <div id="pin-error-msg" style="color:var(--rose);font-size:13px;display:none;">Incorrect 6-digit passcode.</div>
-      <div class="modal-actions">
+      <div class="modal-actions" style="justify-content:flex-end;">
         <button type="button" class="btn-apple-secondary" onclick="closeModals()">Cancel</button>
         <button type="submit" class="btn-apple-primary">Unlock</button>
       </div>
@@ -751,7 +798,7 @@
           <option value="0">BUFFER — 0% Upside Pool</option>
         </select>
       </div>
-      <div class="modal-actions">
+      <div class="modal-actions" style="justify-content:flex-end;">
         <button type="button" class="btn-apple-secondary" onclick="closeModals()">Cancel</button>
         <button type="submit" class="btn-apple-primary">Save Entry</button>
       </div>
@@ -797,7 +844,7 @@
         <div class="field"><label>Purchase (Cr)</label><input type="number" step="0.0001" id="ldg-pur" value="0" required></div>
         <div class="field"><label>Redemption (Cr)</label><input type="number" step="0.0001" id="ldg-red" value="0" required></div>
       </div>
-      <div class="modal-actions">
+      <div class="modal-actions" style="justify-content:flex-end;">
         <button type="button" class="btn-apple-secondary" onclick="closeModals()">Cancel</button>
         <button type="submit" class="btn-apple-primary">Save</button>
       </div>
@@ -825,42 +872,51 @@
         <div class="field"><label>M50 Target</label><input type="number" step="1" id="mst-m50-t" required></div>
       </div>
       <div class="field"><label>SIP Target (L)</label><input type="number" step="0.01" id="mst-sip-t" required></div>
-      <div class="modal-actions">
+      <div class="modal-actions" style="justify-content:flex-end;">
         <button type="button" class="btn-apple-secondary" onclick="closeModals()">Cancel</button>
         <button type="submit" class="btn-apple-primary">Update</button>
       </div>
     </form>
   </div>
 
-  <!-- MODAL: MANAGE RM ROSTER & SUB-TEAMS -->
+  <!-- MODAL: MANAGE RM ROSTER & TEAM LEADERS -->
   <div class="modal-backdrop" id="roster-modal">
     <form class="modal-sheet" onsubmit="submitRosterUpdate(event)">
       <h3 style="font-size:20px;">Manage Team Roster</h3>
       <div class="field">
-        <label>Select RM or Add New</label>
+        <label>Select Advisor or Add New</label>
         <select id="rst-select" onchange="populateRosterForm()"></select>
       </div>
       <div class="field-row">
-        <div class="field"><label>Full Name</label><input type="text" id="rst-name" required></div>
-        <div class="field"><label>Team / Pod</label><input type="text" id="rst-pod" required></div>
+        <div class="field"><label>Advisor Full Name</label><input type="text" id="rst-name" placeholder="e.g. Rohan Mehta" required></div>
+        <div class="field"><label>6-Digit PIN</label><input type="text" maxlength="6" pattern="[0-9]{6}" id="rst-pin" required></div>
       </div>
       <div class="field-row">
-        <div class="field"><label>6-Digit PIN</label><input type="text" maxlength="6" pattern="[0-9]{6}" id="rst-pin" required></div>
+        <div class="field">
+          <label>Assign Under Team Leader</label>
+          <select id="rst-pod" required></select>
+        </div>
         <div class="field">
           <label>Status</label>
           <select id="rst-status">
             <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
+            <option value="Inactive">Inactive (Hidden)</option>
           </select>
         </div>
+      </div>
+      <div class="hint-box">
+        <strong>Rule:</strong> Team Leaders are populated strictly from existing Active RMs. To create a new team under a new leader, add that person as an Active RM first—their team will then appear in this list.
       </div>
       <div id="rst-initial-targets" class="field-row">
         <div class="field"><label>AUM Target (Cr)</label><input type="number" step="0.01" id="rst-aum-t" value="50"></div>
         <div class="field"><label>Net Mob Target (Cr)</label><input type="number" step="0.01" id="rst-mob-t" value="15"></div>
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn-apple-secondary" onclick="closeModals()">Cancel</button>
-        <button type="submit" class="btn-apple-primary">Save Roster</button>
+        <div id="rst-delete-wrap"></div>
+        <div style="display:flex;gap:10px;margin-left:auto;">
+          <button type="button" class="btn-apple-secondary" onclick="closeModals()">Cancel</button>
+          <button type="submit" class="btn-apple-primary">Save</button>
+        </div>
       </div>
     </form>
   </div>
@@ -874,7 +930,6 @@
     const CURRENT_MONTH_LABEL = NOW_DATE.toLocaleString('en-US', { month: 'long', year: 'numeric' });
 
     // Indian Financial Year ends March 31, 2027 (month index 2 = March)
-    // E.g., Nov 2026 -> Nov, Dec, Jan, Feb, Mar = 5 remaining months
     function getRemainingMonthsToMar2027() {
       const diff = (2027 - NOW_DATE.getFullYear()) * 12 + (2 - NOW_DATE.getMonth()) + 1;
       return Math.max(1, diff);
@@ -909,6 +964,23 @@
 
     function getActiveRMs() {
       return allRMs.filter(r => String(r.status || 'Active').toLowerCase() !== 'inactive');
+    }
+
+    function getFirstName(fullName) {
+      return String(fullName || '').trim().split(/\s+/)[0];
+    }
+
+    // Builds allowed team options strictly from existing Active RMs
+    function getAllowedTeamOptions(currentPodValue = '') {
+      const activeRMs = getActiveRMs();
+      const teamSet = new Set(['Team Piyush']);
+      activeRMs.forEach(rm => {
+        const first = getFirstName(rm.name);
+        if (first) teamSet.add(`Team ${first}`);
+        if (rm.teamPod) teamSet.add(rm.teamPod);
+      });
+      if (currentPodValue) teamSet.add(currentPodValue);
+      return Array.from(teamSet);
     }
 
     function isProfileUnlocked(rmName) {
@@ -1023,40 +1095,52 @@
     function renderNavigation() {
       const activeRMs = getActiveRMs();
 
-      // Desktop Sidebar
+      // Group RMs by teamPod for clean sidebar hierarchy
+      const groupedByPod = {};
+      activeRMs.forEach(rm => {
+        const pod = rm.teamPod || 'Team Piyush';
+        if (!groupedByPod[pod]) groupedByPod[pod] = [];
+        groupedByPod[pod].push(rm);
+      });
+
       const sb = document.getElementById('rm-sidebar');
-      sb.innerHTML = `
+      let sidebarHTML = `
         <div class="sidebar-label">Overview</div>
         <button class="nav-item ${selectedRMName === 'SUMMARY' ? 'active' : ''}" onclick="selectRM('SUMMARY')">
           <div>
             <div class="nav-item-title">Team Scorecard</div>
-            <div class="nav-item-sub">${activeRMs.length} active advisors</div>
+            <div class="nav-item-sub">${Object.keys(groupedByPod).length} teams · ${activeRMs.length} RMs</div>
           </div>
         </button>
-        <div class="sidebar-label" style="margin-top:8px;">Advisors</div>
-        ${activeRMs.map(rm => {
+      `;
+
+      Object.entries(groupedByPod).forEach(([podName, members]) => {
+        sidebarHTML += `<div class="sidebar-label">${podName}</div>`;
+        members.forEach(rm => {
           const unlocked = isProfileUnlocked(rm.name);
-          return `
+          sidebarHTML += `
             <button class="nav-item ${rm.name === selectedRMName ? 'active' : ''}" onclick="selectRM('${rm.name}')">
               <div>
                 <div class="nav-item-title">${rm.name}</div>
-                <div class="nav-item-sub">${rm.teamPod || 'Team Piyush'}</div>
+                <div class="nav-item-sub">Ask ₹${calcMonthlyAsk(rm.netMobTarget, rm.netMob).toFixed(2)}Cr/mo</div>
               </div>
               <span style="font-size:12px;color:${unlocked ? 'var(--emerald)' : 'var(--text-tertiary)'}">
                 ${unlocked ? '●' : '🔒'}
               </span>
             </button>
           `;
-        }).join('')}
-      `;
+        });
+      });
+
+      sb.innerHTML = sidebarHTML;
 
       // Mobile Horizontal Pill Strip
       const strip = document.getElementById('mobile-rm-strip');
       strip.innerHTML = `
-        <button class="rm-chip ${selectedRMName === 'SUMMARY' ? 'active' : ''}" onclick="selectRM('SUMMARY')">All Team</button>
+        <button class="rm-chip ${selectedRMName === 'SUMMARY' ? 'active' : ''}" onclick="selectRM('SUMMARY')">All Teams</button>
         ${activeRMs.map(rm => `
           <button class="rm-chip ${rm.name === selectedRMName ? 'active' : ''}" onclick="selectRM('${rm.name}')">
-            ${rm.name.split(' ')[0]}
+            ${getFirstName(rm.name)}
           </button>
         `).join('')}
       `;
@@ -1087,17 +1171,66 @@
       renderMainView();
     }
 
+    function renderRMCard(rm) {
+      const mobAsk = calcMonthlyAsk(rm.netMobTarget, rm.netMob);
+      const revAsk = calcMonthlyAsk(rm.revTarget, rm.revenue);
+      const m50Ask = calcMonthlyAsk(rm.m50Target || 12, rm.m50Actual || 0);
+      const mobPct = rm.netMobTarget > 0 ? Math.min(100, Math.max(0, (rm.netMob / rm.netMobTarget) * 100)) : 0;
+
+      return `
+        <div class="rm-scorecard" onclick="selectRM('${rm.name}')">
+          <div class="rm-scorecard-head">
+            <div>
+              <div style="font-size:17px;font-weight:700;letter-spacing:-0.02em;">${rm.name}</div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${rm.teamPod || 'Team Piyush'}</div>
+            </div>
+            <span class="tag-pill">${mobPct.toFixed(0)}% Net Mob</span>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);">
+              <span>Realized Net Mob</span>
+              <span class="num" style="color:var(--text);font-weight:600;">₹${Number(rm.netMob || 0).toFixed(2)} / ${Number(rm.netMobTarget || 0).toFixed(0)} Cr</span>
+            </div>
+            <div class="track"><div class="track-fill" style="width:${mobPct}%;background:var(--emerald);"></div></div>
+            <div class="stat-mini-ask">${mobAsk > 0 ? `New Monthly Target: ₹${mobAsk.toFixed(2)} Cr / mo` : '✓ Annual Net Mob Achieved'}</div>
+          </div>
+
+          <div class="stat-pair-grid">
+            <div>
+              <div class="stat-mini-label">${CURRENT_MONTH_LABEL} Plan</div>
+              <div class="stat-mini-val num" style="color:var(--accent);">₹${Number(rm.planWeighted || 0).toFixed(2)} Cr</div>
+              <div style="font-size:11px;color:var(--text-tertiary);">Buffer: ₹${Number(rm.planBufferNet || 0).toFixed(2)} Cr</div>
+            </div>
+            <div>
+              <div class="stat-mini-label">Revenue (Act / Tgt)</div>
+              <div class="stat-mini-val num">₹${Number(rm.revenue || 0).toFixed(2)} / ${Number(rm.revTarget || 0).toFixed(2)}</div>
+              <div class="stat-mini-ask">${revAsk > 0 ? `Ask: ₹${revAsk.toFixed(2)} Cr/mo` : '✓ Met'}</div>
+            </div>
+            <div>
+              <div class="stat-mini-label">Mission 50</div>
+              <div class="stat-mini-val num">${rm.m50Actual || 0} / ${rm.m50Target || 12}</div>
+              <div class="stat-mini-ask">${m50Ask > 0 ? `Ask: ${m50Ask.toFixed(2)}/mo` : '✓ Met'}</div>
+            </div>
+            <div>
+              <div class="stat-mini-label">AUM Book</div>
+              <div class="stat-mini-val num">₹${Number(rm.aum || 0).toFixed(1)} / ${Number(rm.aumTarget || 0).toFixed(0)} Cr</div>
+              <div style="font-size:11px;color:var(--text-tertiary);">Updated ${rm.lastUpdated ? rm.lastUpdated.split(',')[0] : '—'}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderTeamSummaryView() {
       const activeRMs = getActiveRMs();
       const pods = ['ALL', ...new Set(activeRMs.map(r => r.teamPod || 'Team Piyush'))];
       const filteredRMs = podFilter === 'ALL' ? activeRMs : activeRMs.filter(r => (r.teamPod || 'Team Piyush') === podFilter);
 
-      let totAum = 0, totAumT = 0, totRev = 0, totRevT = 0, totMob = 0, totMobT = 0;
+      let totRev = 0, totRevT = 0, totMob = 0, totMobT = 0;
       let totPlanW = 0, totBuf = 0, totM50 = 0, totM50T = 0;
 
       filteredRMs.forEach(rm => {
-        totAum += Number(rm.aum || 0);
-        totAumT += Number(rm.aumTarget || 0);
         totRev += Number(rm.revenue || 0);
         totRevT += Number(rm.revTarget || 0);
         totMob += Number(rm.netMob || 0);
@@ -1112,56 +1245,39 @@
       const totRevAsk = calcMonthlyAsk(totRevT, totRev);
       const totM50Ask = calcMonthlyAsk(totM50T, totM50);
 
-      const podOptions = pods.map(p => `<option value="${p}" ${podFilter === p ? 'selected' : ''}>${p === 'ALL' ? 'All Pods' : p}</option>`).join('');
+      const podOptions = pods.map(p => `<option value="${p}" ${podFilter === p ? 'selected' : ''}>${p === 'ALL' ? 'All Teams' : p}</option>`).join('');
 
-      const cardsHTML = filteredRMs.map(rm => {
-        const mobAsk = calcMonthlyAsk(rm.netMobTarget, rm.netMob);
-        const revAsk = calcMonthlyAsk(rm.revTarget, rm.revenue);
-        const m50Ask = calcMonthlyAsk(rm.m50Target || 12, rm.m50Actual || 0);
-        const mobPct = rm.netMobTarget > 0 ? Math.min(100, Math.max(0, (rm.netMob / rm.netMobTarget) * 100)) : 0;
+      // Group filtered RMs into separate team sections
+      const groupedTeams = {};
+      filteredRMs.forEach(rm => {
+        const pod = rm.teamPod || 'Team Piyush';
+        if (!groupedTeams[pod]) groupedTeams[pod] = [];
+        groupedTeams[pod].push(rm);
+      });
+
+      const teamSectionsHTML = Object.entries(groupedTeams).map(([podName, members]) => {
+        const podMob = members.reduce((acc, r) => acc + Number(r.netMob || 0), 0);
+        const podMobT = members.reduce((acc, r) => acc + Number(r.netMobTarget || 0), 0);
+        const podPlan = members.reduce((acc, r) => acc + Number(r.planWeighted || 0), 0);
+        const podAsk = calcMonthlyAsk(podMobT, podMob);
 
         return `
-          <div class="rm-scorecard" onclick="selectRM('${rm.name}')">
-            <div class="rm-scorecard-head">
-              <div>
-                <div style="font-size:17px;font-weight:700;letter-spacing:-0.02em;">${rm.name}</div>
-                <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${rm.teamPod || 'Team Piyush'}</div>
+          <section class="team-pod-section">
+            <div class="team-pod-header">
+              <div class="team-pod-title">
+                <span>${podName}</span>
+                <span class="tag-pill">${members.length} ${members.length === 1 ? 'RM' : 'RMs'}</span>
               </div>
-              <span class="tag-pill">${mobPct.toFixed(0)}% Net Mob</span>
-            </div>
-
-            <div>
-              <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);">
-                <span>Realized Net Mob</span>
-                <span class="num" style="color:var(--text);font-weight:600;">₹${Number(rm.netMob || 0).toFixed(2)} / ${Number(rm.netMobTarget || 0).toFixed(0)} Cr</span>
-              </div>
-              <div class="track"><div class="track-fill" style="width:${mobPct}%;background:var(--emerald);"></div></div>
-              <div class="stat-mini-ask">${mobAsk > 0 ? `New Monthly Target: ₹${mobAsk.toFixed(2)} Cr / mo` : '✓ Annual Net Mob Achieved'}</div>
-            </div>
-
-            <div class="stat-pair-grid">
-              <div>
-                <div class="stat-mini-label">${CURRENT_MONTH_LABEL} Plan</div>
-                <div class="stat-mini-val num" style="color:var(--accent);">₹${Number(rm.planWeighted || 0).toFixed(2)} Cr</div>
-                <div style="font-size:11px;color:var(--text-tertiary);">Buffer: ₹${Number(rm.planBufferNet || 0).toFixed(2)} Cr</div>
-              </div>
-              <div>
-                <div class="stat-mini-label">Revenue (Act / Tgt)</div>
-                <div class="stat-mini-val num">₹${Number(rm.revenue || 0).toFixed(2)} / ${Number(rm.revTarget || 0).toFixed(2)}</div>
-                <div class="stat-mini-ask">${revAsk > 0 ? `Ask: ₹${revAsk.toFixed(2)} Cr/mo` : '✓ Met'}</div>
-              </div>
-              <div>
-                <div class="stat-mini-label">Mission 50</div>
-                <div class="stat-mini-val num">${rm.m50Actual || 0} / ${rm.m50Target || 12}</div>
-                <div class="stat-mini-ask">${m50Ask > 0 ? `Ask: ${m50Ask.toFixed(2)}/mo` : '✓ Met'}</div>
-              </div>
-              <div>
-                <div class="stat-mini-label">AUM Book</div>
-                <div class="stat-mini-val num">₹${Number(rm.aum || 0).toFixed(1)} / ${Number(rm.aumTarget || 0).toFixed(0)} Cr</div>
-                <div style="font-size:11px;color:var(--text-tertiary);">Updated ${rm.lastUpdated ? rm.lastUpdated.split(',')[0] : '—'}</div>
+              <div class="team-pod-stats num">
+                <span>Net Mob: <strong style="color:var(--emerald);">₹${podMob.toFixed(2)} / ${podMobT.toFixed(0)} Cr</strong></span>
+                <span>Ask: <strong style="color:var(--amber);">₹${podAsk.toFixed(2)} Cr/mo</strong></span>
+                <span>Plan: <strong style="color:var(--accent);">₹${podPlan.toFixed(2)} Cr</strong></span>
               </div>
             </div>
-          </div>
+            <div class="rm-summary-grid">
+              ${members.map(renderRMCard).join('')}
+            </div>
+          </section>
         `;
       }).join('');
 
@@ -1170,7 +1286,7 @@
           <div>
             <div class="hero-eyebrow">FY 2026–27 (ENDS MAR 31, 2027) · ${REMAINING_MONTHS} MONTHS REMAINING</div>
             <h1 class="hero-title">Team Scorecard</h1>
-            <div class="hero-subtitle">Tap any advisor card to open their Net Mob plan, ledger, and audits.</div>
+            <div class="hero-subtitle">Organized by team leadership. Tap any advisor card to open their workspace.</div>
           </div>
           <div style="display:flex;gap:10px;align-items:center;">
             <select class="search-pill" onchange="podFilter=this.value;renderMainView();">${podOptions}</select>
@@ -1181,7 +1297,7 @@
         <div class="bento-grid">
           <div class="bento-card">
             <div>
-              <div class="bento-label"><span>Team Net Mob YTD</span><span>${totMobT > 0 ? ((totMob/totMobT)*100).toFixed(0) : 0}%</span></div>
+              <div class="bento-label"><span>Total Net Mob YTD</span><span>${totMobT > 0 ? ((totMob/totMobT)*100).toFixed(0) : 0}%</span></div>
               <div class="bento-big num" style="color:var(--emerald);">₹${totMob.toFixed(2)} Cr</div>
               <div class="bento-target">of ₹${totMobT.toFixed(0)} Cr annual target</div>
             </div>
@@ -1205,7 +1321,7 @@
 
           <div class="bento-card">
             <div>
-              <div class="bento-label"><span>Team Revenue</span><span>${totRevT > 0 ? ((totRev/totRevT)*100).toFixed(0) : 0}%</span></div>
+              <div class="bento-label"><span>Total Revenue</span><span>${totRevT > 0 ? ((totRev/totRevT)*100).toFixed(0) : 0}%</span></div>
               <div class="bento-big num">₹${totRev.toFixed(2)} Cr</div>
               <div class="bento-target">of ₹${totRevT.toFixed(2)} Cr target</div>
             </div>
@@ -1228,7 +1344,7 @@
           </div>
         </div>
 
-        <div class="rm-summary-grid">${cardsHTML}</div>
+        ${teamSectionsHTML}
       `;
     }
 
@@ -1605,7 +1721,7 @@
     function openRosterModal() {
       const sel = document.getElementById('rst-select');
       sel.innerHTML = `<option value="__NEW__">+ Add New Advisor</option>` +
-        allRMs.map(r => `<option value="${r.name}">${r.name} (${r.teamPod || 'Team Piyush'})</option>`).join('');
+        allRMs.map(r => `<option value="${r.name}">${r.name} (${r.teamPod || 'Team Piyush'} · ${r.status || 'Active'})</option>`).join('');
       populateRosterForm();
       openModal('roster-modal');
     }
@@ -1613,20 +1729,30 @@
     function populateRosterForm() {
       const val = document.getElementById('rst-select').value;
       const initDiv = document.getElementById('rst-initial-targets');
+      const delWrap = document.getElementById('rst-delete-wrap');
+      const podSelect = document.getElementById('rst-pod');
+
       if (val === '__NEW__') {
+        const teamOptions = getAllowedTeamOptions('Team Piyush');
+        podSelect.innerHTML = teamOptions.map(t => `<option value="${t}">${t}</option>`).join('');
         document.getElementById('rst-name').value = '';
-        document.getElementById('rst-pod').value = 'Team Piyush';
+        podSelect.value = 'Team Piyush';
         document.getElementById('rst-pin').value = Math.floor(100000 + Math.random() * 900000);
         document.getElementById('rst-status').value = 'Active';
         initDiv.style.display = 'grid';
+        delWrap.innerHTML = '';
       } else {
         const rm = allRMs.find(r => r.name === val);
         if (!rm) return;
+        const currentPod = rm.teamPod || 'Team Piyush';
+        const teamOptions = getAllowedTeamOptions(currentPod);
+        podSelect.innerHTML = teamOptions.map(t => `<option value="${t}">${t}</option>`).join('');
         document.getElementById('rst-name').value = rm.name;
-        document.getElementById('rst-pod').value = rm.teamPod || 'Team Piyush';
+        podSelect.value = currentPod;
         document.getElementById('rst-pin').value = rm.accessPin || '';
         document.getElementById('rst-status').value = rm.status || 'Active';
         initDiv.style.display = 'none';
+        delWrap.innerHTML = `<button type="button" class="btn-apple-danger" onclick="deleteRM('${rm.name}')">Delete Advisor</button>`;
       }
     }
 
@@ -1650,11 +1776,21 @@
         action: 'MANAGE_RM',
         targetRmName: selectedVal === '__NEW__' ? newName : selectedVal,
         newName,
-        teamPod: document.getElementById('rst-pod').value.trim(),
+        teamPod: document.getElementById('rst-pod').value,
         newPin: document.getElementById('rst-pin').value.trim(),
         status: document.getElementById('rst-status').value,
         aumTarget: document.getElementById('rst-aum-t').value,
         netMobTarget: document.getElementById('rst-mob-t').value
+      });
+    }
+
+    async function deleteRM(targetName) {
+      if (!confirm(`Permanently delete ${targetName} and all of their entries from Google Sheets?`)) return;
+      closeModals();
+      if (selectedRMName === targetName) selectedRMName = 'SUMMARY';
+      await postToSheet({
+        action: 'DELETE_RM',
+        targetRmName: targetName
       });
     }
 
