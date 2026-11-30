@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Team Piyush | RM Performance & Entry Portal</title>
+  <title>Team Piyush | RM Performance & Net Mob Workstation</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -83,7 +83,7 @@
       align-items: flex-start;
     }
     .sidebar {
-      width: 280px;
+      width: 285px;
       flex-shrink: 0;
       background: var(--surface);
       border-right: 1px solid var(--border);
@@ -116,16 +116,16 @@
         border-right: none;
         border-bottom: 1px solid var(--border);
       }
-      .rm-btn { min-width: 210px; }
+      .rm-btn { min-width: 220px; }
     }
 
-    /* RM Sidebar Cards */
+    /* Sidebar Cards */
     .rm-btn {
       text-align: left;
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
+      padding: 13px 14px;
       color: var(--text);
       cursor: pointer;
       transition: 0.2s;
@@ -135,8 +135,18 @@
       border-color: var(--indigo);
       background: linear-gradient(135deg, rgba(99,102,241,0.22), rgba(168,85,247,0.14));
     }
-    .rm-btn-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .rm-btn-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
     .rm-btn-name { font-weight: 700; font-size: 14px; }
+    .pod-tag {
+      font-size: 10px;
+      font-family: 'DM Mono', monospace;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255,255,255,0.06);
+      color: var(--sub);
+      display: inline-block;
+      margin-bottom: 6px;
+    }
     .rm-lock-tag { font-size: 11px; font-family: 'DM Mono', monospace; }
     .rm-btn-meta { display: flex; justify-content: space-between; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--sub); }
     .rm-btn-updated { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--sub); margin-top: 6px; opacity: 0.85; }
@@ -300,7 +310,7 @@
     }
     .table-scroll {
       width: 100%;
-      max-height: 540px;
+      max-height: 580px;
       overflow-x: auto;
       overflow-y: auto;
     }
@@ -317,9 +327,26 @@
       background: #161326;
       border-bottom: 1px solid var(--border);
     }
-    td { padding: 11px 16px; border-top: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 12px 16px; border-top: 1px solid var(--border); white-space: nowrap; }
     tr:hover td { background: rgba(255,255,255,0.02); }
+    tfoot td {
+      background: #161326;
+      font-weight: 700;
+      border-top: 2px solid rgba(99,102,241,0.4);
+    }
     .mono { font-family: 'DM Mono', monospace; }
+    .sub-metric { display: block; font-size: 11px; color: var(--sub); margin-top: 2px; }
+
+    .buffer-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
 
     /* Activity Grid */
     .act-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; padding: 16px; }
@@ -362,7 +389,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      width: 100%; max-width: 450px; padding: 24px; display: flex; flex-direction: column; gap: 13px;
+      width: 100%; max-width: 470px; padding: 24px; display: flex; flex-direction: column; gap: 13px;
       max-height: 90vh; overflow-y: auto;
     }
     .field { display: flex; flex-direction: column; gap: 5px; }
@@ -386,7 +413,7 @@
   <header class="topbar">
     <div class="brand">
       <span class="brand-pill">TP</span>
-      <span>Team Piyush | RM Workstation</span>
+      <span>Team Piyush | RM Performance & Net Mob Workstation</span>
     </div>
     <div class="top-badges">
       <div class="badge-month" id="current-month-badge">Active Month: November 2026</div>
@@ -406,24 +433,24 @@
     <form class="modal" onsubmit="verifyPinSubmit(event)" style="max-width:380px;">
       <h3 id="pin-modal-title">Enter 6-Digit RM Code</h3>
       <p style="font-size:13px;color:var(--sub);line-height:1.5;" id="pin-modal-desc">
-        Enter your personal 6-digit access code to unlock editing for this profile.
+        Enter your personal 6-digit access code to unlock editing.
       </p>
       <div class="field">
         <label>6-Digit Passcode</label>
         <input type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" id="pin-code-input" class="pin-input" placeholder="••••••" required>
       </div>
-      <div id="pin-error-msg" style="color:var(--rose);font-size:12px;display:none;">Incorrect 6-digit code for this RM.</div>
+      <div id="pin-error-msg" style="color:var(--rose);font-size:12px;display:none;">Incorrect 6-digit code.</div>
       <div class="modal-actions">
         <button type="button" class="btn-ghost" onclick="closeModals()">Cancel</button>
-        <button type="submit" class="btn-primary">Unlock Profile</button>
+        <button type="submit" class="btn-primary">Unlock</button>
       </div>
     </form>
   </div>
 
-  <!-- MODAL: ADD OR EDIT PIPELINE DEAL -->
+  <!-- MODAL: ADD OR EDIT FORWARD PIPELINE (NET MOB PLAN) -->
   <div class="modal-backdrop" id="plan-modal">
     <form class="modal" onsubmit="submitPlan(event)">
-      <h3 id="plan-modal-title">Add Pipeline Deal</h3>
+      <h3 id="plan-modal-title">Add Net Mob Plan Entry</h3>
       <input type="hidden" id="plan-entry-id">
       <div class="field"><label>Client Name</label><input type="text" id="plan-client" placeholder="e.g. Kothari" required></div>
       <div class="field">
@@ -439,21 +466,22 @@
         </select>
       </div>
       <div class="field-row">
-        <div class="field"><label>Expected Inflow (Cr)</label><input type="number" step="0.001" id="plan-amt" placeholder="0.00" required></div>
-        <div class="field"><label>Expected Redemption (Cr)</label><input type="number" step="0.001" id="plan-red" value="0"></div>
+        <div class="field"><label>Planned Inflow (Cr)</label><input type="number" step="0.001" id="plan-amt" placeholder="0.00" required></div>
+        <div class="field"><label>Planned Redemption (Cr)</label><input type="number" step="0.001" id="plan-red" value="0"></div>
       </div>
       <div class="field">
-        <label>Closure Probability</label>
+        <label>Closure Probability / Buffer Tag</label>
         <select id="plan-prob">
           <option value="100">100% (Committed)</option>
           <option value="80" selected>80% (High Conviction)</option>
           <option value="50">50% (In Discussion)</option>
           <option value="40">40% (Early Stage)</option>
+          <option value="0">BUFFER (0% — Upside Pool)</option>
         </select>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-ghost" onclick="closeModals()">Cancel</button>
-        <button type="submit" class="btn-primary">Save Pipeline Deal</button>
+        <button type="submit" class="btn-primary">Save Net Mob Plan</button>
       </div>
     </form>
   </div>
@@ -532,21 +560,45 @@
     </form>
   </div>
 
+  <!-- MODAL: MANAGE RM ROSTER & SUB-TEAMS (ADMIN ONLY) -->
+  <div class="modal-backdrop" id="roster-modal">
+    <form class="modal" onsubmit="submitRosterUpdate(event)" style="max-width:500px;">
+      <h3>Manage RM Roster & Team Pods</h3>
+      <p style="font-size:12px;color:var(--sub);">Add new RMs, assign sub-teams (e.g., Majid's Team), update 6-digit PINs, or mark an RM Inactive without losing past records.</p>
+      <div class="field">
+        <label>Select Existing RM or "+ Add New RM"</label>
+        <select id="rst-select" onchange="populateRosterForm()"></select>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>RM Full Name</label><input type="text" id="rst-name" placeholder="e.g. Rohan Mehta" required></div>
+        <div class="field"><label>Team / Pod Name</label><input type="text" id="rst-pod" placeholder="e.g. Team Piyush or Majid's Team" required></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>6-Digit Login PIN</label><input type="text" maxlength="6" pattern="[0-9]{6}" id="rst-pin" placeholder="6 digits" required></div>
+        <div class="field">
+          <label>Status</label>
+          <select id="rst-status">
+            <option value="Active">Active (Shown on Portal)</option>
+            <option value="Inactive">Inactive (Hidden / Replaced)</option>
+          </select>
+        </div>
+      </div>
+      <div id="rst-initial-targets" class="field-row">
+        <div class="field"><label>Initial AUM Target (Cr)</label><input type="number" step="0.01" id="rst-aum-t" value="50"></div>
+        <div class="field"><label>Initial Net Mob Target (Cr)</label><input type="number" step="0.01" id="rst-mob-t" value="15"></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="btn-primary">Save RM Roster</button>
+      </div>
+    </form>
+  </div>
+
   <script>
     // PASTE YOUR WORKING /exec URL INSIDE THE QUOTES BELOW:
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyJeI6rrOtKbJ6LyL6kM2_h01qbUI65346eh8FSY7qGGgcsiv3tHQBvcJb8QbXKI8f87w/exec';
 
-    // RM Passcodes (Vedant & Piyush also act as Team Leads)
-    const RM_CODES = {
-      'Vedant Bhansali': '935292',
-      'Pawan Vyas': '943408',
-      'Karan Desai': '934204',
-      'Piyush Dungarpuria': '903281',
-      'Gaurav Kumar': '940873',
-      'Majid Shaikh': '930047'
-    };
     const ADMIN_CODES = ['903281', '935292'];
-
     const CURRENT_MONTH_LABEL = new Date().toLocaleString('en-US', { month: 'long' }) + ' 2026';
 
     const MONTHS_2026 = [
@@ -560,30 +612,44 @@
     ];
 
     let allRMs = [];
-    let selectedRMName = null;
+    // 'SUMMARY' shows the front-page Target vs Actuals table across all active RMs
+    let selectedRMName = 'SUMMARY';
     let activeTab = 'overview';
     let planSearch = '';
     let ledgerSearch = '';
     let ledgerMonthFilter = 'ALL';
+    let podFilter = 'ALL';
 
-    // Stores active unlocked PIN per session
     let sessionPin = sessionStorage.getItem('tp_active_pin') || '';
     let pendingActionCallback = null;
+    let authContextTitle = '';
+
+    function getActiveRMs() {
+      return allRMs.filter(r => String(r.status || 'Active').toLowerCase() !== 'inactive');
+    }
 
     function isProfileUnlocked(rmName) {
       if (!sessionPin) return false;
       if (ADMIN_CODES.includes(sessionPin)) return true;
-      return RM_CODES[rmName] === sessionPin;
+      const rm = allRMs.find(r => r.name === rmName);
+      return rm && String(rm.accessPin) === sessionPin;
     }
 
-    function requireAuth(callback) {
-      if (isProfileUnlocked(selectedRMName)) {
+    function isAdminUnlocked() {
+      return ADMIN_CODES.includes(sessionPin);
+    }
+
+    function requireAuth(callback, adminOnly = false) {
+      if (adminOnly ? isAdminUnlocked() : isProfileUnlocked(selectedRMName)) {
         callback();
         return;
       }
       pendingActionCallback = callback;
-      document.getElementById('pin-modal-title').textContent = `Unlock ${selectedRMName}`;
-      document.getElementById('pin-modal-desc').textContent = `Enter the 6-digit access code for ${selectedRMName} to edit or save changes.`;
+      authContextTitle = adminOnly ? 'Team Leader Verification' : `Unlock ${selectedRMName}`;
+      document.getElementById('pin-modal-title').textContent = authContextTitle;
+      document.getElementById('pin-modal-desc').textContent = adminOnly
+        ? 'Enter Team Leader 6-digit PIN (Piyush or Vedant) to manage the RM roster.'
+        : `Enter the 6-digit access code for ${selectedRMName} to edit or save changes.`;
       document.getElementById('pin-code-input').value = '';
       document.getElementById('pin-error-msg').style.display = 'none';
       openModal('pin-modal');
@@ -593,7 +659,8 @@
     function verifyPinSubmit(e) {
       e.preventDefault();
       const entered = document.getElementById('pin-code-input').value.trim();
-      const valid = ADMIN_CODES.includes(entered) || RM_CODES[selectedRMName] === entered;
+      const rm = allRMs.find(r => r.name === selectedRMName);
+      const valid = ADMIN_CODES.includes(entered) || (rm && String(rm.accessPin) === entered);
 
       if (!valid) {
         document.getElementById('pin-error-msg').style.display = 'block';
@@ -657,9 +724,6 @@
       try {
         const parsed = await loadViaJsonp(APPS_SCRIPT_URL);
         allRMs = parsed;
-        if (!selectedRMName && allRMs.length > 0) {
-          selectedRMName = allRMs[0].name;
-        }
         renderSidebar();
         renderMainView();
         setStatus('● Live Synced with Google Sheet', '#10b981');
@@ -682,8 +746,23 @@
     }
 
     function renderSidebar() {
+      const activeRMs = getActiveRMs();
       const sb = document.getElementById('rm-sidebar');
-      sb.innerHTML = allRMs.map(rm => {
+
+      const summaryCard = `
+        <button class="rm-btn ${selectedRMName === 'SUMMARY' ? 'active' : ''}" onclick="selectRM('SUMMARY')">
+          <div class="rm-btn-top">
+            <span class="rm-btn-name">📊 Team Summary</span>
+            <span class="rm-lock-tag" style="color:var(--teal)">${activeRMs.length} RMs</span>
+          </div>
+          <div class="rm-btn-meta">
+            <span>Target vs Actuals</span>
+            <span>${CURRENT_MONTH_LABEL}</span>
+          </div>
+        </button>
+      `;
+
+      const rmCards = activeRMs.map(rm => {
         const unlocked = isProfileUnlocked(rm.name);
         return `
           <button class="rm-btn ${rm.name === selectedRMName ? 'active' : ''}" onclick="selectRM('${rm.name}')">
@@ -693,14 +772,17 @@
                 ${unlocked ? '🔓 Unlocked' : '🔒 PIN'}
               </span>
             </div>
+            <span class="pod-tag">${rm.teamPod || 'Team Piyush'}</span>
             <div class="rm-btn-meta">
               <span>AUM: ₹${Number(rm.aum || 0).toFixed(1)}Cr</span>
-              <span style="color:var(--teal)">M50: ${rm.m50Actual || 0}/${rm.m50Target || 12}</span>
+              <span style="color:var(--teal)">Plan: ₹${Number(rm.planWeighted || 0).toFixed(2)}Cr</span>
             </div>
             <div class="rm-btn-updated">Updated: ${rm.lastUpdated || 'Not yet'}</div>
           </button>
         `;
       }).join('');
+
+      sb.innerHTML = summaryCard + rmCards;
     }
 
     function selectRM(name) {
@@ -714,9 +796,164 @@
       renderMainView();
     }
 
+    function renderTeamSummaryView() {
+      const activeRMs = getActiveRMs();
+      const pods = ['ALL', ...new Set(activeRMs.map(r => r.teamPod || 'Team Piyush'))];
+      const filteredRMs = podFilter === 'ALL' ? activeRMs : activeRMs.filter(r => (r.teamPod || 'Team Piyush') === podFilter);
+
+      let totAum = 0, totAumT = 0, totRev = 0, totRevT = 0, totMob = 0, totMobT = 0;
+      let totPlanW = 0, totBuf = 0, totM50 = 0, totM50T = 0, totSip = 0, totSipT = 0;
+
+      const rows = filteredRMs.map(rm => {
+        totAum += Number(rm.aum || 0);
+        totAumT += Number(rm.aumTarget || 0);
+        totRev += Number(rm.revenue || 0);
+        totRevT += Number(rm.revTarget || 0);
+        totMob += Number(rm.netMob || 0);
+        totMobT += Number(rm.netMobTarget || 0);
+        totPlanW += Number(rm.planWeighted || 0);
+        totBuf += Number(rm.planBufferNet || 0);
+        totM50 += Number(rm.m50Actual || 0);
+        totM50T += Number(rm.m50Target || 12);
+        totSip += Number(rm.sip || 0);
+        totSipT += Number(rm.sipTarget || 0);
+
+        const aumPct = rm.aumTarget > 0 ? ((rm.aum / rm.aumTarget) * 100).toFixed(0) : 0;
+        const revPct = rm.revTarget > 0 ? ((rm.revenue / rm.revTarget) * 100).toFixed(0) : 0;
+        const mobPct = rm.netMobTarget > 0 ? ((rm.netMob / rm.netMobTarget) * 100).toFixed(0) : 0;
+
+        return `
+          <tr style="cursor:pointer;" onclick="selectRM('${rm.name}')">
+            <td>
+              <strong>${rm.name}</strong>
+              <span class="sub-metric">${rm.teamPod || 'Team Piyush'}</span>
+            </td>
+            <td class="mono">
+              ₹${Number(rm.aum || 0).toFixed(2)} / ${Number(rm.aumTarget || 0).toFixed(0)} Cr
+              <span class="sub-metric">${aumPct}% achieved</span>
+            </td>
+            <td class="mono">
+              ₹${Number(rm.revenue || 0).toFixed(2)} / ${Number(rm.revTarget || 0).toFixed(2)} Cr
+              <span class="sub-metric">${revPct}% achieved</span>
+            </td>
+            <td class="mono" style="color:var(--emerald)">
+              ₹${Number(rm.netMob || 0).toFixed(2)} / ${Number(rm.netMobTarget || 0).toFixed(0)} Cr
+              <span class="sub-metric">${mobPct}% achieved</span>
+            </td>
+            <td class="mono" style="color:var(--teal)">
+              ₹${Number(rm.planWeighted || 0).toFixed(2)} Cr
+              <span class="sub-metric">Buffer: ₹${Number(rm.planBufferNet || 0).toFixed(2)} Cr</span>
+            </td>
+            <td class="mono" style="color:var(--violet)">
+              ${rm.m50Actual || 0} / ${rm.m50Target || 12}
+              <span class="sub-metric">${Math.max(0, (rm.m50Target || 12) - (rm.m50Actual || 0))} left</span>
+            </td>
+            <td class="mono">
+              ₹${Number(rm.sip || 0).toFixed(1)} / ${Number(rm.sipTarget || 0).toFixed(0)} L
+            </td>
+            <td class="mono" style="font-size:11px;color:var(--sub);">
+              ${rm.lastUpdated || 'Not yet'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const podOptions = pods.map(p => `<option value="${p}" ${podFilter === p ? 'selected' : ''}>${p === 'ALL' ? 'All Teams / Pods' : p}</option>`).join('');
+
+      document.getElementById('main-view').innerHTML = `
+        <div class="header-bar">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h2 style="font-size:22px;">Front-Page Target vs. Actuals Summary</h2>
+              <span class="badge-month">${CURRENT_MONTH_LABEL}</span>
+            </div>
+            <div style="font-size:12px;color:var(--sub);margin-top:4px;">Click any RM row to open their individual Net Mob Plan, Realized Ledger & Audits</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button class="btn-ghost" onclick="requireAuth(openRosterModal, true)">⚙ Manage RMs & Teams</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Team AUM (Actual / Target)</div>
+            <div class="kpi-val">₹${totAum.toFixed(1)} / ${totAumT.toFixed(0)} Cr</div>
+            <div class="kpi-sub">${totAumT > 0 ? ((totAum / totAumT) * 100).toFixed(1) : 0}% of annual target</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Team Revenue (Actual / Target)</div>
+            <div class="kpi-val">₹${totRev.toFixed(2)} / ${totRevT.toFixed(2)} Cr</div>
+            <div class="kpi-sub">${totRevT > 0 ? ((totRev / totRevT) * 100).toFixed(1) : 0}% of annual target</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Realized Net Mob YTD</div>
+            <div class="kpi-val" style="color:var(--emerald)">₹${totMob.toFixed(2)} / ${totMobT.toFixed(0)} Cr</div>
+            <div class="kpi-sub">${totMobT > 0 ? ((totMob / totMobT) * 100).toFixed(1) : 0}% achieved</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">${CURRENT_MONTH_LABEL} Net Mob Plan</div>
+            <div class="kpi-val" style="color:var(--teal)">₹${totPlanW.toFixed(2)} Cr</div>
+            <div class="kpi-sub">+ ₹${totBuf.toFixed(2)} Cr in BUFFER (0%)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Team Mission 50</div>
+            <div class="kpi-val" style="color:var(--violet)">${totM50} / ${totM50T}</div>
+            <div class="kpi-sub">${Math.max(0, totM50T - totM50)} remaining across team</div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-head">
+            <span>RM-Wise Target vs. Actuals Scorecard (${filteredRMs.length} Active RMs)</span>
+            <div class="filter-row">
+              <select class="filter-input" onchange="podFilter=this.value;renderMainView();">${podOptions}</select>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>RM & Pod</th>
+                  <th>AUM (Act / Tgt)</th>
+                  <th>Revenue (Act / Tgt)</th>
+                  <th>Realized Net Mob</th>
+                  <th>${CURRENT_MONTH_LABEL} Plan</th>
+                  <th>M50 (Act / Tgt)</th>
+                  <th>SIP Book</th>
+                  <th>Last Updated</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+              <tfoot>
+                <tr>
+                  <td>TOTAL (${filteredRMs.length} RMs)</td>
+                  <td class="mono">₹${totAum.toFixed(2)} / ${totAumT.toFixed(0)} Cr</td>
+                  <td class="mono">₹${totRev.toFixed(2)} / ${totRevT.toFixed(2)} Cr</td>
+                  <td class="mono" style="color:var(--emerald)">₹${totMob.toFixed(2)} / ${totMobT.toFixed(0)} Cr</td>
+                  <td class="mono" style="color:var(--teal)">₹${totPlanW.toFixed(2)} Cr (+₹${totBuf.toFixed(2)}Cr Buf)</td>
+                  <td class="mono" style="color:var(--violet)">${totM50} / ${totM50T}</td>
+                  <td class="mono">₹${totSip.toFixed(1)} / ${totSipT.toFixed(0)} L</td>
+                  <td>—</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
     function renderMainView() {
+      if (selectedRMName === 'SUMMARY') {
+        renderTeamSummaryView();
+        return;
+      }
+
       const rm = allRMs.find(r => r.name === selectedRMName);
-      if (!rm) return;
+      if (!rm) {
+        selectedRMName = 'SUMMARY';
+        renderTeamSummaryView();
+        return;
+      }
 
       const unlocked = isProfileUnlocked(rm.name);
       const planList = rm.plan || [];
@@ -753,15 +990,15 @@
               <div class="prog-track"><div class="prog-fill" style="width:${mobPct}%"></div></div>
             </div>
             <div class="kpi-card">
+              <div class="kpi-label">${CURRENT_MONTH_LABEL} Net Mob Plan</div>
+              <div class="kpi-val" style="color:var(--teal)">₹${Number(rm.planWeighted || 0).toFixed(2)} Cr</div>
+              <div class="kpi-sub">Committed: ₹${Number(rm.planCommittedNet || 0).toFixed(2)}Cr | Buffer: ₹${Number(rm.planBufferNet || 0).toFixed(2)}Cr</div>
+            </div>
+            <div class="kpi-card">
               <div class="kpi-label">Mission 50 (${m50Pct.toFixed(0)}%)</div>
               <div class="kpi-val" style="color:var(--violet)">${m50Actual} / ${m50Target}</div>
               <div class="kpi-sub">${Math.max(0, m50Target - m50Actual)} remaining to target</div>
               <div class="prog-track"><div class="prog-fill" style="width:${m50Pct}%"></div></div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Weighted Pipeline</div>
-              <div class="kpi-val" style="color:var(--teal)">₹${Number(rm.planWeighted || 0).toFixed(2)} Cr</div>
-              <div class="kpi-sub">Nominal Net: ₹${Number(rm.planNetTotal || 0).toFixed(2)} Cr (${planList.length} deals)</div>
             </div>
             <div class="kpi-card">
               <div class="kpi-label">SIP Book (${sipPct.toFixed(0)}%)</div>
@@ -786,6 +1023,7 @@
           <div>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <h2 style="font-size:22px;">${rm.name}</h2>
+              <span class="pod-tag" style="margin:0;font-size:11px;">${rm.teamPod || 'Team Piyush'}</span>
               <span class="badge-month">${CURRENT_MONTH_LABEL}</span>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
@@ -798,7 +1036,7 @@
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
             <button class="btn-ghost" onclick="requireAuth(openMasterModal)">✎ Edit Master KPIs & Targets</button>
-            <button class="btn-primary" onclick="requireAuth(openAddPlanModal)">+ Add Pipeline Deal</button>
+            <button class="btn-primary" onclick="requireAuth(openAddPlanModal)">+ Add ${CURRENT_MONTH_LABEL} Plan</button>
             <button class="btn-secondary" onclick="requireAuth(openAddLedgerModal)">+ Log Transaction</button>
           </div>
         </div>
@@ -806,7 +1044,7 @@
         <div class="tab-bar">
           <button class="tab-btn ${activeTab === 'overview' ? 'active' : ''}" onclick="switchTab('overview')">Overview</button>
           <button class="tab-btn ${activeTab === 'plan' ? 'active' : ''}" onclick="switchTab('plan')">
-            Pipeline Plan <span class="tab-count">${planList.length}</span>
+            ${CURRENT_MONTH_LABEL} Net Mob Plan <span class="tab-count">${planList.length}</span>
           </button>
           <button class="tab-btn ${activeTab === 'ledger' ? 'active' : ''}" onclick="switchTab('ledger')">
             Realized Ledger <span class="tab-count">${ledgerList.length}</span>
@@ -830,8 +1068,10 @@
       const rows = filtered.map(p => {
         const amt = Number(p.Expected_Amt || 0);
         const red = Number(p.Expected_Redemption || 0);
-        const prob = Number(p.Prob || 100);
-        const weighted = (amt - red) * (prob / 100);
+        const prob = Number(p.Prob ?? 100);
+        const isBuffer = prob === 0;
+        const netPlanned = amt - red;
+        const weighted = netPlanned * (prob / 100);
 
         return `
           <tr>
@@ -839,8 +1079,10 @@
             <td class="mono">${p.Asset}</td>
             <td class="mono">₹${amt.toFixed(2)} Cr</td>
             <td class="mono" style="color:var(--rose)">₹${red.toFixed(2)} Cr</td>
-            <td class="mono">${prob}%</td>
-            <td class="mono" style="color:var(--teal)">₹${weighted.toFixed(2)} Cr</td>
+            <td class="mono">${isBuffer ? `<span class="buffer-pill">BUFFER (0%)</span>` : `${prob}%`}</td>
+            <td class="mono" style="color:${isBuffer ? 'var(--amber)' : 'var(--teal)'}">
+              ${isBuffer ? `₹${netPlanned.toFixed(2)} Cr (Buffer)` : `₹${weighted.toFixed(2)} Cr`}
+            </td>
             <td>
               <button class="mini-btn btn-edit" onclick="requireAuth(() => openEditPlanModal('${p.Entry_ID}'))">✎ Edit</button>
               <button class="mini-btn btn-close-deal" onclick="requireAuth(() => convertPlanToLedger('${p.Entry_ID}'))">✓ Close</button>
@@ -848,12 +1090,12 @@
             </td>
           </tr>
         `;
-      }).join('') || `<tr><td colspan="7" style="text-align:center;color:var(--sub);padding:20px;">No matching pipeline deals found.</td></tr>`;
+      }).join('') || `<tr><td colspan="7" style="text-align:center;color:var(--sub);padding:20px;">No Net Mob plan entries for ${CURRENT_MONTH_LABEL}.</td></tr>`;
 
       return `
         <div class="section-card">
           <div class="section-head">
-            <span>Forward Pipeline Plan (${filtered.length} deals)</span>
+            <span>Forward Pipeline — ${CURRENT_MONTH_LABEL} Net Mob Plan (${filtered.length} entries)</span>
             <div class="filter-row">
               <input class="filter-input" type="text" placeholder="Search client or product..." value="${planSearch}" oninput="planSearch=this.value;renderMainView();">
             </div>
@@ -861,7 +1103,7 @@
           <div class="table-scroll">
             <table>
               <thead>
-                <tr><th>Client</th><th>Asset</th><th>Expected</th><th>Redemption</th><th>Prob.</th><th>Weighted Net</th><th>Actions</th></tr>
+                <tr><th>Client</th><th>Asset</th><th>Planned Inflow</th><th>Planned Redemp.</th><th>Prob. / Buffer</th><th>Weighted Net Mob</th><th>Actions</th></tr>
               </thead>
               <tbody>${rows}</tbody>
             </table>
@@ -962,7 +1204,7 @@
     function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
 
     function openAddPlanModal() {
-      document.getElementById('plan-modal-title').textContent = 'Add Pipeline Deal';
+      document.getElementById('plan-modal-title').textContent = `Add ${CURRENT_MONTH_LABEL} Net Mob Plan`;
       document.getElementById('plan-entry-id').value = '';
       document.getElementById('plan-client').value = '';
       document.getElementById('plan-asset').value = 'MF';
@@ -976,13 +1218,13 @@
       const rm = allRMs.find(r => r.name === selectedRMName);
       const item = (rm.plan || []).find(p => p.Entry_ID === entryId);
       if (!item) return;
-      document.getElementById('plan-modal-title').textContent = 'Edit Pipeline Deal';
+      document.getElementById('plan-modal-title').textContent = 'Edit Net Mob Plan Entry';
       document.getElementById('plan-entry-id').value = item.Entry_ID;
       document.getElementById('plan-client').value = item.Client;
       document.getElementById('plan-asset').value = item.Asset;
       document.getElementById('plan-amt').value = item.Expected_Amt;
       document.getElementById('plan-red').value = item.Expected_Redemption || 0;
-      document.getElementById('plan-prob').value = item.Prob;
+      document.getElementById('plan-prob').value = String(item.Prob ?? 80);
       openModal('plan-modal');
     }
 
@@ -1026,6 +1268,34 @@
       openModal('master-modal');
     }
 
+    function openRosterModal() {
+      const sel = document.getElementById('rst-select');
+      sel.innerHTML = `<option value="__NEW__">+ Add New RM to Roster</option>` +
+        allRMs.map(r => `<option value="${r.name}">${r.name} (${r.teamPod || 'Team Piyush'} — ${r.status || 'Active'})</option>`).join('');
+      populateRosterForm();
+      openModal('roster-modal');
+    }
+
+    function populateRosterForm() {
+      const val = document.getElementById('rst-select').value;
+      const initDiv = document.getElementById('rst-initial-targets');
+      if (val === '__NEW__') {
+        document.getElementById('rst-name').value = '';
+        document.getElementById('rst-pod').value = 'Team Piyush';
+        document.getElementById('rst-pin').value = Math.floor(100000 + Math.random() * 900000);
+        document.getElementById('rst-status').value = 'Active';
+        initDiv.style.display = 'grid';
+      } else {
+        const rm = allRMs.find(r => r.name === val);
+        if (!rm) return;
+        document.getElementById('rst-name').value = rm.name;
+        document.getElementById('rst-pod').value = rm.teamPod || 'Team Piyush';
+        document.getElementById('rst-pin').value = rm.accessPin || '';
+        document.getElementById('rst-status').value = rm.status || 'Active';
+        initDiv.style.display = 'none';
+      }
+    }
+
     async function postToSheet(payload) {
       setStatus('Saving to Google Sheet...', '#f59e0b');
       await fetch(APPS_SCRIPT_URL, {
@@ -1034,7 +1304,24 @@
         headers: { 'Content-Type': 'text/plain' },
         body: JSON.stringify({ ...payload, pin: sessionPin })
       });
-      setTimeout(fetchSheetData, 1200);
+      setTimeout(fetchSheetData, 1300);
+    }
+
+    async function submitRosterUpdate(e) {
+      e.preventDefault();
+      closeModals();
+      const selectedVal = document.getElementById('rst-select').value;
+      const newName = document.getElementById('rst-name').value.trim();
+      await postToSheet({
+        action: 'MANAGE_RM',
+        targetRmName: selectedVal === '__NEW__' ? newName : selectedVal,
+        newName: newName,
+        teamPod: document.getElementById('rst-pod').value.trim(),
+        newPin: document.getElementById('rst-pin').value.trim(),
+        status: document.getElementById('rst-status').value,
+        aumTarget: document.getElementById('rst-aum-t').value,
+        netMobTarget: document.getElementById('rst-mob-t').value
+      });
     }
 
     async function submitPlan(e) {
