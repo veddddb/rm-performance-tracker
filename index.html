@@ -216,14 +216,14 @@
     .hero-subtitle {
       font-size: 13px;
       color: var(--text-secondary);
-      margin-top: 6px;
+      margin-top: 8px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
     }
 
-    /* Apple-style Buttons */
+    /* Apple-style Buttons & Lock Toggle */
     .btn-apple-primary {
       background: var(--accent);
       color: #fff;
@@ -248,6 +248,29 @@
       transition: transform 0.15s ease;
     }
     .btn-apple-secondary:active { transform: scale(0.97); }
+
+    .btn-lock-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn-lock-toggle:active { transform: scale(0.96); }
+    .btn-lock-toggle.is-locked {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(10, 132, 255, 0.35);
+    }
+    .btn-lock-toggle.is-unlocked {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid rgba(48, 209, 88, 0.35);
+    }
 
     /* Segmented Control (Desktop Sub-Navigation) */
     .segmented-bar {
@@ -344,7 +367,7 @@
       color: var(--emerald);
     }
 
-    /* Front-Page Team Roster Cards (Clean, Scannable, Non-Cluttered) */
+    /* Front-Page Team Roster Cards */
     .rm-summary-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -381,7 +404,7 @@
     .stat-mini-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
     .stat-mini-ask { font-size: 11px; color: var(--amber); margin-top: 2px; font-weight: 500; }
 
-    /* Clean List Containers (Replaces Heavy Tables) */
+    /* Clean List Containers */
     .list-panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -641,7 +664,7 @@
     </div>
     <div class="top-meta">
       <span class="pill-subtle desktop-only" id="current-month-badge">November 2026</span>
-      <span class="pill-subtle desktop-only" id="runway-badge">6 Mos to Apr '27</span>
+      <span class="pill-subtle desktop-only" id="runway-badge">5 Mos to Mar '27</span>
       <div class="sync-dot-pill">
         <span class="sync-dot" id="sync-dot"></span>
         <span id="sync-status">Connecting</span>
@@ -767,7 +790,6 @@
             <option value="January 2027">January 2027</option>
             <option value="February 2027">February 2027</option>
             <option value="March 2027">March 2027</option>
-            <option value="April 2027">April 2027</option>
           </select>
         </div>
       </div>
@@ -851,11 +873,13 @@
     const NOW_DATE = new Date();
     const CURRENT_MONTH_LABEL = NOW_DATE.toLocaleString('en-US', { month: 'long', year: 'numeric' });
 
-    function getRemainingMonthsToApr2027() {
-      const diff = (2027 - NOW_DATE.getFullYear()) * 12 + (3 - NOW_DATE.getMonth()) + 1;
+    // Indian Financial Year ends March 31, 2027 (month index 2 = March)
+    // E.g., Nov 2026 -> Nov, Dec, Jan, Feb, Mar = 5 remaining months
+    function getRemainingMonthsToMar2027() {
+      const diff = (2027 - NOW_DATE.getFullYear()) * 12 + (2 - NOW_DATE.getMonth()) + 1;
       return Math.max(1, diff);
     }
-    const REMAINING_MONTHS = getRemainingMonthsToApr2027();
+    const REMAINING_MONTHS = getRemainingMonthsToMar2027();
 
     function calcMonthlyAsk(target, actual) {
       return Math.max(0, Number(target || 0) - Number(actual || 0)) / REMAINING_MONTHS;
@@ -864,7 +888,7 @@
     const FY_MONTHS = [
       'April 2026', 'May 2026', 'June 2026', 'July 2026', 'August 2026',
       'September 2026', 'October 2026', 'November 2026', 'December 2026',
-      'January 2027', 'February 2027', 'March 2027', 'April 2027'
+      'January 2027', 'February 2027', 'March 2027'
     ];
 
     const DEFAULT_ACTIVITY_PARAMS = [
@@ -973,7 +997,7 @@
 
     async function fetchSheetData() {
       document.getElementById('current-month-badge').textContent = CURRENT_MONTH_LABEL;
-      document.getElementById('runway-badge').textContent = `${REMAINING_MONTHS} Mos to Apr '27`;
+      document.getElementById('runway-badge').textContent = `${REMAINING_MONTHS} Mos to Mar '27`;
       setStatus('Syncing', '#ff9f0a');
       try {
         allRMs = await loadViaJsonp(APPS_SCRIPT_URL);
@@ -1144,7 +1168,7 @@
       document.getElementById('main-view').innerHTML = `
         <div class="hero-head">
           <div>
-            <div class="hero-eyebrow">FY 2026–27 · ${REMAINING_MONTHS} MONTHS REMAINING</div>
+            <div class="hero-eyebrow">FY 2026–27 (ENDS MAR 31, 2027) · ${REMAINING_MONTHS} MONTHS REMAINING</div>
             <h1 class="hero-title">Team Scorecard</h1>
             <div class="hero-subtitle">Tap any advisor card to open their Net Mob plan, ledger, and audits.</div>
           </div>
@@ -1339,10 +1363,9 @@
             <h1 class="hero-title">${rm.name}</h1>
             <div class="hero-subtitle">
               <span>Updated ${rm.lastUpdated || 'Not yet'}</span>
-              <span>·</span>
               ${unlocked
-                ? `<span style="color:var(--emerald);cursor:pointer;font-weight:600;" onclick="lockSession()">Unlocked (Lock)</span>`
-                : `<span style="color:var(--accent);cursor:pointer;font-weight:600;" onclick="requireAuth(() => {})">Unlock with PIN</span>`
+                ? `<button type="button" class="btn-lock-toggle is-unlocked" onclick="lockSession()">🔓 Unlocked · Tap to Lock</button>`
+                : `<button type="button" class="btn-lock-toggle is-locked" onclick="requireAuth(() => {})">🔒 Locked · Tap to Unlock</button>`
               }
             </div>
           </div>
@@ -1457,7 +1480,7 @@
       }).join('') || `<div style="padding:36px;text-align:center;color:var(--text-tertiary);font-size:14px;">No realized transactions found.</div>`;
 
       const monthOptions = ['ALL', ...FY_MONTHS].map(m =>
-        `<option value="${m}" ${ledgerMonthFilter === m ? 'selected' : ''}>${m === 'ALL' ? 'All Months' : m}</option>`
+        `<option value="${m}" ${ledgerMonthFilter === m ? 'selected' : ''}>${m === 'ALL' ? 'All FY Months (Apr 26 - Mar 27)' : m}</option>`
       ).join('');
 
       return `
