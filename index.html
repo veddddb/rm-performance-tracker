@@ -10,7 +10,7 @@
       --bg: #07060d;
       --surface: #110f1d;
       --surface-2: #19162b;
-      --border: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.09);
       --indigo: #6366f1;
       --violet: #a855f7;
       --teal: #14b8a6;
@@ -21,50 +21,95 @@
       --sub: #9ca3af;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
+    html, body {
+      min-height: 100%;
       font-family: 'Outfit', sans-serif;
       background: var(--bg);
       color: var(--text);
+    }
+    body {
       display: flex;
       flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
+      overflow-x: hidden;
     }
     button, input, select { font-family: inherit; }
 
+    /* Topbar */
     .topbar {
-      height: 60px;
-      padding: 0 24px;
+      min-height: 60px;
+      padding: 10px 24px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
     }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+    .brand-pill {
+      background: linear-gradient(135deg, var(--indigo), var(--violet));
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 12px;
+    }
     .badge-live {
       font-family: 'DM Mono', monospace;
       font-size: 11px;
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 99px;
       background: rgba(245, 158, 11, 0.12);
       color: var(--amber);
       border: 1px solid rgba(245, 158, 11, 0.3);
     }
 
-    .layout { display: flex; flex: 1; overflow: hidden; }
+    /* Main Scrollable Shell */
+    .layout {
+      display: flex;
+      flex: 1;
+      align-items: flex-start;
+    }
     .sidebar {
       width: 270px;
+      flex-shrink: 0;
       background: var(--surface);
       border-right: 1px solid var(--border);
       padding: 16px;
-      overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      position: sticky;
+      top: 60px;
+      max-height: calc(100vh - 60px);
+      overflow-y: auto;
     }
-    .main { flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
 
+    @media (max-width: 860px) {
+      .layout { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        max-height: none;
+        position: static;
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .rm-btn { min-width: 195px; }
+    }
+
+    /* RM Sidebar Cards */
     .rm-btn {
       text-align: left;
       background: var(--surface-2);
@@ -78,17 +123,18 @@
     .rm-btn:hover { border-color: rgba(99, 102, 241, 0.5); }
     .rm-btn.active {
       border-color: var(--indigo);
-      background: linear-gradient(135deg, rgba(99,102,241,0.18), rgba(168,85,247,0.12));
+      background: linear-gradient(135deg, rgba(99,102,241,0.22), rgba(168,85,247,0.14));
     }
     .rm-btn-name { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
-    .rm-btn-meta { display: flex; justify-content: space-between; font-family: 'DM Mono', monospace; font-size: 12px; color: var(--sub); }
+    .rm-btn-meta { display: flex; justify-content: space-between; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--sub); }
 
+    /* Header & Action Buttons */
     .header-bar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       background: var(--surface);
       padding: 20px;
       border-radius: 14px;
@@ -105,7 +151,7 @@
       cursor: pointer;
     }
     .btn-secondary {
-      background: rgba(20, 184, 166, 0.15);
+      background: rgba(20, 184, 166, 0.16);
       color: var(--teal);
       border: 1px solid rgba(20, 184, 166, 0.4);
       padding: 10px 16px;
@@ -115,7 +161,7 @@
       cursor: pointer;
     }
     .btn-ghost {
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       padding: 10px 14px;
@@ -125,7 +171,45 @@
       cursor: pointer;
     }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    /* Navigation Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--surface);
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.04); }
+    .tab-btn.active {
+      background: var(--indigo);
+      color: #fff;
+    }
+    .tab-count {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: rgba(0,0,0,0.25);
+    }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
     .kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -135,70 +219,121 @@
     .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sub); }
     .kpi-val { font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 700; margin: 6px 0; }
     .kpi-sub { font-size: 12px; color: var(--sub); }
+    .prog-track { height: 5px; background: rgba(255,255,255,0.07); border-radius: 99px; margin-top: 10px; overflow: hidden; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--indigo), var(--teal)); border-radius: 99px; }
 
+    /* Tables & Scroll Wrappers */
     .section-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
     .section-head {
       padding: 14px 18px;
       border-bottom: 1px solid var(--border);
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       font-weight: 700;
       font-size: 14px;
     }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .filter-input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+    }
+    .table-scroll {
+      width: 100%;
+      max-height: 540px;
+      overflow-x: auto;
+      overflow-y: auto;
+    }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { text-align: left; padding: 11px 16px; font-size: 11px; text-transform: uppercase; color: var(--sub); background: rgba(255,255,255,0.02); }
-    td { padding: 12px 16px; border-top: 1px solid var(--border); }
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      text-align: left;
+      padding: 11px 16px;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--sub);
+      background: #161326;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 11px 16px; border-top: 1px solid var(--border); white-space: nowrap; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
     .mono { font-family: 'DM Mono', monospace; }
 
-    .act-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; padding: 16px; }
+    /* Activity Grid */
+    .act-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; padding: 16px; }
     .act-item {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
+      padding: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
     .stepper { display: flex; align-items: center; gap: 8px; }
     .step-btn {
-      width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border);
+      width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border);
       background: var(--surface); color: #fff; font-weight: 700; cursor: pointer;
     }
     .step-btn:hover { border-color: var(--indigo); }
+    .target-edit-link {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--sub);
+      text-decoration: underline dotted;
+      cursor: pointer;
+      margin-top: 3px;
+      display: inline-block;
+    }
 
-    .mini-btn { padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; border: none; }
-    .btn-close-deal { background: rgba(16,185,129,0.18); color: var(--emerald); margin-right: 6px; }
+    /* Row Action Buttons */
+    .mini-btn { padding: 5px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; border: none; margin-right: 4px; }
+    .btn-edit { background: rgba(99,102,241,0.2); color: #a5b4fc; }
+    .btn-close-deal { background: rgba(16,185,129,0.18); color: var(--emerald); }
     .btn-del { background: rgba(244,63,94,0.15); color: var(--rose); }
 
+    /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none;
       align-items: center; justify-content: center; z-index: 100; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      width: 100%; max-width: 440px; padding: 24px; display: flex; flex-direction: column; gap: 14px;
+      width: 100%; max-width: 450px; padding: 24px; display: flex; flex-direction: column; gap: 13px;
+      max-height: 90vh; overflow-y: auto;
     }
-    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
     .field label { font-size: 12px; color: var(--sub); font-weight: 600; }
     .field input, .field select {
       background: var(--surface-2); border: 1px solid var(--border); color: #fff;
       padding: 10px 12px; border-radius: 8px; font-size: 14px;
     }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
   </style>
 </head>
 <body>
 
   <header class="topbar">
-    <div class="brand"><span>Team Piyush | RM Portal</span></div>
+    <div class="brand">
+      <span class="brand-pill">TP</span>
+      <span>Team Piyush | RM Workstation</span>
+    </div>
     <div class="badge-live" id="sync-status">Connecting...</div>
   </header>
 
@@ -209,10 +344,11 @@
     </main>
   </div>
 
-  <!-- MODAL: ADD PIPELINE PLAN -->
+  <!-- MODAL: ADD OR EDIT PIPELINE DEAL -->
   <div class="modal-backdrop" id="plan-modal">
     <form class="modal" onsubmit="submitPlan(event)">
-      <h3>Add Expected Pipeline Deal</h3>
+      <h3 id="plan-modal-title">Add Pipeline Deal</h3>
+      <input type="hidden" id="plan-entry-id">
       <div class="field"><label>Client Name</label><input type="text" id="plan-client" placeholder="e.g. Kothari" required></div>
       <div class="field">
         <label>Product / Asset Class</label>
@@ -223,10 +359,13 @@
           <option value="EMF">Equity Mutual Fund (EMF)</option>
           <option value="AR Shares">AR Shares</option>
           <option value="Leverage">Leverage</option>
+          <option value="Others">Others</option>
         </select>
       </div>
-      <div class="field"><label>Expected Inflow (in Cr)</label><input type="number" step="0.01" id="plan-amt" placeholder="0.00" required></div>
-      <div class="field"><label>Expected Redemption (in Cr)</label><input type="number" step="0.01" id="plan-red" value="0"></div>
+      <div class="field-row">
+        <div class="field"><label>Expected Inflow (Cr)</label><input type="number" step="0.001" id="plan-amt" placeholder="0.00" required></div>
+        <div class="field"><label>Expected Redemption (Cr)</label><input type="number" step="0.001" id="plan-red" value="0"></div>
+      </div>
       <div class="field">
         <label>Closure Probability</label>
         <select id="plan-prob">
@@ -237,63 +376,88 @@
         </select>
       </div>
       <div class="modal-actions">
-        <button type="button" class="step-btn" style="width:auto;padding:0 14px;" onclick="closeModals()">Cancel</button>
-        <button type="submit" class="btn-primary">Save to Sheet</button>
+        <button type="button" class="btn-ghost" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="btn-primary">Save Pipeline Deal</button>
       </div>
     </form>
   </div>
 
-  <!-- MODAL: LOG REALIZED LEDGER TRANSACTION -->
+  <!-- MODAL: ADD OR EDIT LEDGER TRANSACTION -->
   <div class="modal-backdrop" id="ledger-modal">
     <form class="modal" onsubmit="submitLedger(event)">
-      <h3>Log Realized Transaction</h3>
+      <h3 id="ledger-modal-title">Log Realized Transaction</h3>
+      <input type="hidden" id="ldg-entry-id">
       <div class="field"><label>Client Name</label><input type="text" id="ldg-client" placeholder="e.g. Murali" required></div>
-      <div class="field">
-        <label>Product / Asset Class</label>
-        <select id="ldg-asset">
-          <option value="MF">Mutual Funds (MF)</option>
-          <option value="SP">Structured Products (SP)</option>
-          <option value="NSP">New Structured Product (NSP)</option>
-          <option value="EMF">Equity Mutual Fund (EMF)</option>
-          <option value="Shares">AR Shares</option>
-        </select>
+      <div class="field-row">
+        <div class="field">
+          <label>Asset Class</label>
+          <select id="ldg-asset">
+            <option value="MF">Mutual Funds (MF)</option>
+            <option value="SP">Structured Products (SP)</option>
+            <option value="NSP">New Structured Product (NSP)</option>
+            <option value="EMF">Equity Mutual Fund (EMF)</option>
+            <option value="Shares">AR Shares</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Settlement Month</label>
+          <select id="ldg-month">
+            <option value="April">April</option>
+            <option value="May">May</option>
+            <option value="June">June</option>
+            <option value="July">July</option>
+            <option value="August">August</option>
+            <option value="September">September</option>
+            <option value="October">October</option>
+            <option value="November" selected>November</option>
+            <option value="December">December</option>
+            <option value="January">January</option>
+            <option value="February">February</option>
+            <option value="March">March</option>
+          </select>
+        </div>
       </div>
-      <div class="field">
-        <label>Month</label>
-        <select id="ldg-month">
-          <option value="November" selected>November</option>
-          <option value="December">December</option>
-          <option value="January">January</option>
-          <option value="February">February</option>
-          <option value="March">March</option>
-        </select>
+      <div class="field-row">
+        <div class="field"><label>Gross Purchase (Cr)</label><input type="number" step="0.0001" id="ldg-pur" value="0" required></div>
+        <div class="field"><label>Gross Redemption (Cr)</label><input type="number" step="0.0001" id="ldg-red" value="0" required></div>
       </div>
-      <div class="field"><label>Gross Purchase (in Cr)</label><input type="number" step="0.001" id="ldg-pur" value="0" required></div>
-      <div class="field"><label>Gross Redemption (in Cr)</label><input type="number" step="0.001" id="ldg-red" value="0" required></div>
       <div class="modal-actions">
-        <button type="button" class="step-btn" style="width:auto;padding:0 14px;" onclick="closeModals()">Cancel</button>
-        <button type="submit" class="btn-secondary">Post to Ledger</button>
+        <button type="button" class="btn-ghost" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="btn-secondary">Save Transaction</button>
       </div>
     </form>
   </div>
 
-  <!-- MODAL: UPDATE BASELINE AUM / REVENUE / SIP -->
+  <!-- MODAL: EDIT MASTER ACTUALS & TARGETS -->
   <div class="modal-backdrop" id="master-modal">
     <form class="modal" onsubmit="submitMaster(event)">
-      <h3>Update Baseline Numbers</h3>
-      <div class="field"><label>Current AUM (in Cr)</label><input type="number" step="0.01" id="mst-aum" required></div>
-      <div class="field"><label>Revenue Actual (in Cr)</label><input type="number" step="0.01" id="mst-rev" required></div>
-      <div class="field"><label>SIP Book (in L)</label><input type="number" step="0.01" id="mst-sip" required></div>
+      <h3>Edit Actuals & Annual Targets</h3>
+      <div class="field-row">
+        <div class="field"><label>Current AUM (Cr)</label><input type="number" step="0.01" id="mst-aum" required></div>
+        <div class="field"><label>AUM Target (Cr)</label><input type="number" step="0.01" id="mst-aum-t" required></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Revenue Actual (Cr)</label><input type="number" step="0.01" id="mst-rev" required></div>
+        <div class="field"><label>Revenue Target (Cr)</label><input type="number" step="0.01" id="mst-rev-t" required></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Net Mob Target (Cr)</label><input type="number" step="0.01" id="mst-mob-t" required></div>
+        <div class="field"><label>Mission 50 Target</label><input type="number" step="1" id="mst-m50-t" required></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>SIP Book Actual (L)</label><input type="number" step="0.01" id="mst-sip" required></div>
+        <div class="field"><label>SIP Book Target (L)</label><input type="number" step="0.01" id="mst-sip-t" required></div>
+      </div>
       <div class="modal-actions">
-        <button type="button" class="step-btn" style="width:auto;padding:0 14px;" onclick="closeModals()">Cancel</button>
-        <button type="submit" class="btn-primary">Update Master</button>
+        <button type="button" class="btn-ghost" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="btn-primary">Save Targets & Actuals</button>
       </div>
     </form>
   </div>
 
   <script>
-    // PASTE YOUR VERIFIED /exec URL INSIDE THE QUOTES BELOW:
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyJeI6rrOtKbJ6LyL6kM2_h01qbUI65346eh8FSY7qGGgcsiv3tHQBvcJb8QbXKI8f87w/exec';
+    // PASTE YOUR WORKING /exec URL INSIDE THE QUOTES BELOW:
+    const APPS_SCRIPT_URL = 'PASTE_YOUR_EXEC_URL_HERE';
 
     const DEFAULT_ACTIVITY_PARAMS = [
       'Client Meetings', 'Product Meetings', 'WILLs', 'DE Audit',
@@ -302,6 +466,10 @@
 
     let allRMs = [];
     let selectedRMName = null;
+    let activeTab = 'overview';
+    let planSearch = '';
+    let ledgerSearch = '';
+    let ledgerMonthFilter = 'ALL';
 
     function loadViaJsonp(url) {
       return new Promise((resolve, reject) => {
@@ -309,7 +477,7 @@
         const script = document.createElement('script');
         const timer = setTimeout(() => {
           cleanup();
-          reject(new Error('Request timed out after 10s. Verify your Apps Script URL ends in /exec and access is set to "Anyone".'));
+          reject(new Error('Request timed out after 10s. Verify your Apps Script URL ends in /exec.'));
         }, 10000);
 
         function cleanup() {
@@ -325,7 +493,7 @@
 
         script.onerror = () => {
           cleanup();
-          reject(new Error('Blocked by Google login or invalid Web App URL. Redeploy Apps Script with "Who has access: Anyone".'));
+          reject(new Error('Blocked by Google login or invalid Web App URL.'));
         };
 
         const separator = url.includes('?') ? '&' : '?';
@@ -336,34 +504,21 @@
 
     async function fetchSheetData() {
       setStatus('Syncing with Google Sheet...', '#f59e0b');
-      const mainView = document.getElementById('main-view');
-
       try {
-        if (!APPS_SCRIPT_URL || !APPS_SCRIPT_URL.startsWith('http')) {
-          throw new Error('APPS_SCRIPT_URL is not configured yet in index.html. Paste your /exec URL into line 244.');
-        }
-
         const parsed = await loadViaJsonp(APPS_SCRIPT_URL);
-
-        if (!Array.isArray(parsed) || parsed.length === 0) {
-          throw new Error('Connected to Google Sheet, but "RM_Master" has 0 rows. Run initializeEverything() in Apps Script.');
-        }
-
         allRMs = parsed;
         if (!selectedRMName && allRMs.length > 0) {
           selectedRMName = allRMs[0].name;
         }
-
         renderSidebar();
         renderMainView();
         setStatus('● Live Synced with Google Sheet', '#10b981');
-
       } catch (err) {
-        setStatus('⚠ Sheet Sync Issue', '#f43f5e');
-        mainView.innerHTML = `
-          <div style="background:#19162b; border:1px solid rgba(244,63,94,0.4); border-radius:14px; padding:24px; max-width:620px; margin:20px auto;">
-            <h3 style="color:#f43f5e; margin-bottom:10px;">Google Sheet Connection Diagnostic</h3>
-            <p style="font-size:14px; color:#f3f4f6; line-height:1.6;">${err.message}</p>
+        setStatus('⚠ Sync Error', '#f43f5e');
+        document.getElementById('main-view').innerHTML = `
+          <div style="background:#19162b; border:1px solid rgba(244,63,94,0.4); border-radius:14px; padding:24px; max-width:600px; margin:20px auto;">
+            <h3 style="color:#f43f5e; margin-bottom:8px;">Connection Diagnostic</h3>
+            <p style="font-size:14px;">${err.message}</p>
           </div>
         `;
       }
@@ -395,42 +550,106 @@
       renderMainView();
     }
 
-    function openMasterModal() {
-      const rm = allRMs.find(r => r.name === selectedRMName);
-      if (!rm) return;
-      document.getElementById('mst-aum').value = rm.aum || 0;
-      document.getElementById('mst-rev').value = rm.revenue || 0;
-      document.getElementById('mst-sip').value = rm.sip || 0;
-      openModal('master-modal');
+    function switchTab(tab) {
+      activeTab = tab;
+      renderMainView();
     }
 
     function renderMainView() {
       const rm = allRMs.find(r => r.name === selectedRMName);
       if (!rm) return;
 
-      const activityMap = {};
-      (rm.activity || []).forEach(a => {
-        activityMap[a.Param] = { target: a.Target ?? 1, actual: a.Actual ?? 0 };
-      });
+      const planList = rm.plan || [];
+      const ledgerList = rm.ledger || [];
+      const aumPct = rm.aumTarget > 0 ? Math.min(100, (rm.aum / rm.aumTarget) * 100) : 0;
+      const revPct = rm.revTarget > 0 ? Math.min(100, (rm.revenue / rm.revTarget) * 100) : 0;
+      const mobPct = rm.netMobTarget > 0 ? Math.min(100, Math.max(0, (rm.netMob / rm.netMobTarget) * 100)) : 0;
+      const sipPct = rm.sipTarget > 0 ? Math.min(100, (rm.sip / rm.sipTarget) * 100) : 0;
 
-      const activityCards = DEFAULT_ACTIVITY_PARAMS.map(param => {
-        const item = activityMap[param] || { target: 1, actual: 0 };
-        return `
-          <div class="act-item">
-            <div>
-              <div style="font-size:13px;font-weight:600;">${param}</div>
-              <div class="mono" style="font-size:11px;color:var(--sub);">Target: ${item.target}</div>
+      let tabContentHTML = '';
+
+      if (activeTab === 'overview') {
+        tabContentHTML = `
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Portfolio AUM (${aumPct.toFixed(0)}%)</div>
+              <div class="kpi-val">₹${Number(rm.aum || 0).toFixed(2)} Cr</div>
+              <div class="kpi-sub">Target: ₹${Number(rm.aumTarget || 0).toFixed(0)} Cr</div>
+              <div class="prog-track"><div class="prog-fill" style="width:${aumPct}%"></div></div>
             </div>
-            <div class="stepper">
-              <button class="step-btn" onclick="updateActivity('${param}', ${item.target}, ${Math.max(0, item.actual - 1)})">-</button>
-              <span class="mono" style="font-weight:700;min-width:20px;text-align:center;">${item.actual}</span>
-              <button class="step-btn" onclick="updateActivity('${param}', ${item.target}, ${item.actual + 1})">+</button>
+            <div class="kpi-card">
+              <div class="kpi-label">Revenue Booked (${revPct.toFixed(0)}%)</div>
+              <div class="kpi-val">₹${Number(rm.revenue || 0).toFixed(2)} Cr</div>
+              <div class="kpi-sub">Target: ₹${Number(rm.revTarget || 0).toFixed(2)} Cr</div>
+              <div class="prog-track"><div class="prog-fill" style="width:${revPct}%"></div></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Realized Net Mob (${mobPct.toFixed(0)}%)</div>
+              <div class="kpi-val" style="color:var(--emerald)">₹${Number(rm.netMob || 0).toFixed(2)} Cr</div>
+              <div class="kpi-sub">Target: ₹${Number(rm.netMobTarget || 0).toFixed(0)} Cr</div>
+              <div class="prog-track"><div class="prog-fill" style="width:${mobPct}%"></div></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Weighted Pipeline</div>
+              <div class="kpi-val" style="color:var(--teal)">₹${Number(rm.planWeighted || 0).toFixed(2)} Cr</div>
+              <div class="kpi-sub">Nominal Net: ₹${Number(rm.planNetTotal || 0).toFixed(2)} Cr (${planList.length} deals)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">SIP Book (${sipPct.toFixed(0)}%)</div>
+              <div class="kpi-val">₹${Number(rm.sip || 0).toFixed(2)} L</div>
+              <div class="kpi-sub">Target: ₹${Number(rm.sipTarget || 0).toFixed(0)} L</div>
+              <div class="prog-track"><div class="prog-fill" style="width:${sipPct}%"></div></div>
             </div>
           </div>
+          ${buildPlanCardHTML(rm)}
+          ${buildLedgerCardHTML(rm)}
         `;
-      }).join('');
+      } else if (activeTab === 'plan') {
+        tabContentHTML = buildPlanCardHTML(rm);
+      } else if (activeTab === 'ledger') {
+        tabContentHTML = buildLedgerCardHTML(rm);
+      } else if (activeTab === 'activities') {
+        tabContentHTML = buildActivityCardHTML(rm);
+      }
 
-      const planRows = (rm.plan || []).map(p => {
+      document.getElementById('main-view').innerHTML = `
+        <div class="header-bar">
+          <div>
+            <h2 style="font-size:22px;">${rm.name}</h2>
+            <div style="font-size:12px;color:var(--sub);margin-top:2px;">Click any "Edit" button or "+" stepper to update Google Sheets live</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button class="btn-ghost" onclick="openMasterModal()">✎ Edit Master KPIs & Targets</button>
+            <button class="btn-primary" onclick="openAddPlanModal()">+ Add Pipeline Deal</button>
+            <button class="btn-secondary" onclick="openAddLedgerModal()">+ Log Transaction</button>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-btn ${activeTab === 'overview' ? 'active' : ''}" onclick="switchTab('overview')">Overview</button>
+          <button class="tab-btn ${activeTab === 'plan' ? 'active' : ''}" onclick="switchTab('plan')">
+            Pipeline Plan <span class="tab-count">${planList.length}</span>
+          </button>
+          <button class="tab-btn ${activeTab === 'ledger' ? 'active' : ''}" onclick="switchTab('ledger')">
+            Realized Ledger <span class="tab-count">${ledgerList.length}</span>
+          </button>
+          <button class="tab-btn ${activeTab === 'activities' ? 'active' : ''}" onclick="switchTab('activities')">
+            Activities & Audits <span class="tab-count">11</span>
+          </button>
+        </div>
+
+        ${tabContentHTML}
+      `;
+    }
+
+    function buildPlanCardHTML(rm) {
+      const filtered = (rm.plan || []).filter(p =>
+        !planSearch ||
+        String(p.Client).toLowerCase().includes(planSearch.toLowerCase()) ||
+        String(p.Asset).toLowerCase().includes(planSearch.toLowerCase())
+      );
+
+      const rows = filtered.map(p => {
         const amt = Number(p.Expected_Amt || 0);
         const red = Number(p.Expected_Redemption || 0);
         const prob = Number(p.Prob || 100);
@@ -445,14 +664,44 @@
             <td class="mono">${prob}%</td>
             <td class="mono" style="color:var(--teal)">₹${weighted.toFixed(2)} Cr</td>
             <td>
-              <button class="mini-btn btn-close-deal" onclick="convertPlanToLedger('${p.Entry_ID}')">✓ Close Deal</button>
+              <button class="mini-btn btn-edit" onclick="openEditPlanModal('${p.Entry_ID}')">✎ Edit</button>
+              <button class="mini-btn btn-close-deal" onclick="convertPlanToLedger('${p.Entry_ID}')">✓ Close</button>
               <button class="mini-btn btn-del" onclick="deleteEntry('PLAN', '${p.Entry_ID}')">✕</button>
             </td>
           </tr>
         `;
-      }).join('') || `<tr><td colspan="7" style="text-align:center;color:var(--sub);">No pipeline deals added yet. Click "+ Add Pipeline Deal" above.</td></tr>`;
+      }).join('') || `<tr><td colspan="7" style="text-align:center;color:var(--sub);padding:20px;">No matching pipeline deals found.</td></tr>`;
 
-      const ledgerRows = (rm.ledger || []).map(l => {
+      return `
+        <div class="section-card">
+          <div class="section-head">
+            <span>Forward Pipeline Plan (${filtered.length} deals)</span>
+            <div class="filter-row">
+              <input class="filter-input" type="text" placeholder="Search client or product..." value="${planSearch}" oninput="planSearch=this.value;renderMainView();">
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>Client</th><th>Asset</th><th>Expected</th><th>Redemption</th><th>Prob.</th><th>Weighted Net</th><th>Actions</th></tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildLedgerCardHTML(rm) {
+      const filtered = (rm.ledger || []).filter(l => {
+        const matchText = !ledgerSearch ||
+          String(l.Client).toLowerCase().includes(ledgerSearch.toLowerCase()) ||
+          String(l.Asset).toLowerCase().includes(ledgerSearch.toLowerCase());
+        const matchMonth = ledgerMonthFilter === 'ALL' || String(l.Month) === ledgerMonthFilter;
+        return matchText && matchMonth;
+      });
+
+      const rows = filtered.map(l => {
         const pur = Number(l.Purchase || 0);
         const red = Number(l.Redemption || 0);
         const net = pur - red;
@@ -465,72 +714,136 @@
             <td class="mono" style="color:var(--emerald)">₹${pur.toFixed(3)} Cr</td>
             <td class="mono" style="color:var(--rose)">₹${red.toFixed(3)} Cr</td>
             <td class="mono" style="font-weight:700;">₹${net.toFixed(3)} Cr</td>
-            <td><button class="mini-btn btn-del" onclick="deleteEntry('LEDGER', '${l.Entry_ID}')">✕</button></td>
+            <td>
+              <button class="mini-btn btn-edit" onclick="openEditLedgerModal('${l.Entry_ID}')">✎ Edit</button>
+              <button class="mini-btn btn-del" onclick="deleteEntry('LEDGER', '${l.Entry_ID}')">✕</button>
+            </td>
           </tr>
         `;
-      }).join('') || `<tr><td colspan="7" style="text-align:center;color:var(--sub);">No ledger entries logged yet.</td></tr>`;
+      }).join('') || `<tr><td colspan="7" style="text-align:center;color:var(--sub);padding:20px;">No matching ledger entries found.</td></tr>`;
 
-      document.getElementById('main-view').innerHTML = `
-        <div class="header-bar">
-          <div>
-            <h2 style="font-size:22px;">${rm.name}</h2>
-            <div style="font-size:12px;color:var(--sub);margin-top:2px;">Direct Web Entry Mode — Saves straight to Google Sheets</div>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <button class="btn-ghost" onclick="openMasterModal()">✎ Edit AUM / Rev / SIP</button>
-            <button class="btn-primary" onclick="openModal('plan-modal')">+ Add Pipeline Deal</button>
-            <button class="btn-secondary" onclick="openModal('ledger-modal')">+ Log Transaction</button>
-          </div>
-        </div>
+      const months = ['ALL', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'January', 'February', 'March'];
+      const monthOptions = months.map(m => `<option value="${m}" ${ledgerMonthFilter === m ? 'selected' : ''}>${m === 'ALL' ? 'All Months' : m}</option>`).join('');
 
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-label">Current AUM</div>
-            <div class="kpi-val">₹${Number(rm.aum || 0).toFixed(2)} Cr</div>
-            <div class="kpi-sub">Target: ₹${Number(rm.aumTarget || 0).toFixed(0)} Cr</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Realized Net Mob</div>
-            <div class="kpi-val" style="color:var(--emerald)">₹${Number(rm.netMob || 0).toFixed(2)} Cr</div>
-            <div class="kpi-sub">Target: ₹${Number(rm.netMobTarget || 0).toFixed(0)} Cr</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">Weighted Pipeline</div>
-            <div class="kpi-val" style="color:var(--teal)">₹${Number(rm.planWeighted || 0).toFixed(2)} Cr</div>
-            <div class="kpi-sub">Nominal Net: ₹${Number(rm.planNetTotal || 0).toFixed(2)} Cr</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">SIP Book</div>
-            <div class="kpi-val">₹${Number(rm.sip || 0).toFixed(2)} L</div>
-            <div class="kpi-sub">Target: ₹${Number(rm.sipTarget || 0).toFixed(0)} L</div>
-          </div>
-        </div>
-
+      return `
         <div class="section-card">
-          <div class="section-head"><span>Forward Pipeline Plan (Click "Close Deal" when funds hit)</span></div>
-          <table>
-            <thead>
-              <tr><th>Client</th><th>Asset</th><th>Expected</th><th>Redemption</th><th>Prob.</th><th>Weighted Net</th><th>Actions</th></tr>
-            </thead>
-            <tbody>${planRows}</tbody>
-          </table>
-        </div>
-
-        <div class="section-card">
-          <div class="section-head"><span>Realized Ledger Transactions</span></div>
-          <table>
-            <thead>
-              <tr><th>Client</th><th>Asset</th><th>Month</th><th>Purchase</th><th>Redemption</th><th>Net Flow</th><th></th></tr>
-            </thead>
-            <tbody>${ledgerRows}</tbody>
-          </table>
-        </div>
-
-        <div class="section-card">
-          <div class="section-head"><span>Activity & Audit Tracker (Tap + / - to Update)</span></div>
-          <div class="act-grid">${activityCards}</div>
+          <div class="section-head">
+            <span>Realized Ledger Transactions (${filtered.length} entries)</span>
+            <div class="filter-row">
+              <select class="filter-input" onchange="ledgerMonthFilter=this.value;renderMainView();">${monthOptions}</select>
+              <input class="filter-input" type="text" placeholder="Search client..." value="${ledgerSearch}" oninput="ledgerSearch=this.value;renderMainView();">
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>Client</th><th>Asset</th><th>Month</th><th>Purchase</th><th>Redemption</th><th>Net Flow</th><th>Actions</th></tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
         </div>
       `;
+    }
+
+    function buildActivityCardHTML(rm) {
+      const activityMap = {};
+      (rm.activity || []).forEach(a => {
+        activityMap[a.Param] = { target: a.Target ?? 1, actual: a.Actual ?? 0 };
+      });
+
+      const cards = DEFAULT_ACTIVITY_PARAMS.map(param => {
+        const item = activityMap[param] || { target: 1, actual: 0 };
+        return `
+          <div class="act-item">
+            <div>
+              <div style="font-size:13px;font-weight:700;">${param}</div>
+              <span class="target-edit-link" onclick="editActivityTarget('${param}', ${item.target}, ${item.actual})">
+                Target: ${item.target} (edit)
+              </span>
+            </div>
+            <div class="stepper">
+              <button class="step-btn" onclick="updateActivity('${param}', ${item.target}, ${Math.max(0, item.actual - 1)})">-</button>
+              <span class="mono" style="font-weight:700;min-width:22px;text-align:center;">${item.actual}</span>
+              <button class="step-btn" onclick="updateActivity('${param}', ${item.target}, ${item.actual + 1})">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="section-card">
+          <div class="section-head"><span>Activity & Audit Tracker (Tap + / - for Actuals, or click Target to edit)</span></div>
+          <div class="act-grid">${cards}</div>
+        </div>
+      `;
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
+
+    function openAddPlanModal() {
+      document.getElementById('plan-modal-title').textContent = 'Add Pipeline Deal';
+      document.getElementById('plan-entry-id').value = '';
+      document.getElementById('plan-client').value = '';
+      document.getElementById('plan-asset').value = 'MF';
+      document.getElementById('plan-amt').value = '';
+      document.getElementById('plan-red').value = '0';
+      document.getElementById('plan-prob').value = '80';
+      openModal('plan-modal');
+    }
+
+    function openEditPlanModal(entryId) {
+      const rm = allRMs.find(r => r.name === selectedRMName);
+      const item = (rm.plan || []).find(p => p.Entry_ID === entryId);
+      if (!item) return;
+      document.getElementById('plan-modal-title').textContent = 'Edit Pipeline Deal';
+      document.getElementById('plan-entry-id').value = item.Entry_ID;
+      document.getElementById('plan-client').value = item.Client;
+      document.getElementById('plan-asset').value = item.Asset;
+      document.getElementById('plan-amt').value = item.Expected_Amt;
+      document.getElementById('plan-red').value = item.Expected_Redemption || 0;
+      document.getElementById('plan-prob').value = item.Prob;
+      openModal('plan-modal');
+    }
+
+    function openAddLedgerModal() {
+      document.getElementById('ledger-modal-title').textContent = 'Log Realized Transaction';
+      document.getElementById('ldg-entry-id').value = '';
+      document.getElementById('ldg-client').value = '';
+      document.getElementById('ldg-asset').value = 'MF';
+      document.getElementById('ldg-month').value = 'November';
+      document.getElementById('ldg-pur').value = '0';
+      document.getElementById('ldg-red').value = '0';
+      openModal('ledger-modal');
+    }
+
+    function openEditLedgerModal(entryId) {
+      const rm = allRMs.find(r => r.name === selectedRMName);
+      const item = (rm.ledger || []).find(l => l.Entry_ID === entryId);
+      if (!item) return;
+      document.getElementById('ledger-modal-title').textContent = 'Edit Realized Transaction';
+      document.getElementById('ldg-entry-id').value = item.Entry_ID;
+      document.getElementById('ldg-client').value = item.Client;
+      document.getElementById('ldg-asset').value = item.Asset;
+      document.getElementById('ldg-month').value = item.Month;
+      document.getElementById('ldg-pur').value = item.Purchase;
+      document.getElementById('ldg-red').value = item.Redemption;
+      openModal('ledger-modal');
+    }
+
+    function openMasterModal() {
+      const rm = allRMs.find(r => r.name === selectedRMName);
+      if (!rm) return;
+      document.getElementById('mst-aum').value = rm.aum || 0;
+      document.getElementById('mst-aum-t').value = rm.aumTarget || 0;
+      document.getElementById('mst-rev').value = rm.revenue || 0;
+      document.getElementById('mst-rev-t').value = rm.revTarget || 0;
+      document.getElementById('mst-mob-t').value = rm.netMobTarget || 0;
+      document.getElementById('mst-m50-t').value = rm.m50Target || 12;
+      document.getElementById('mst-sip').value = rm.sip || 0;
+      document.getElementById('mst-sip-t').value = rm.sipTarget || 0;
+      openModal('master-modal');
     }
 
     async function postToSheet(payload) {
@@ -544,14 +857,13 @@
       setTimeout(fetchSheetData, 1200);
     }
 
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
-
     async function submitPlan(e) {
       e.preventDefault();
       closeModals();
+      const entryId = document.getElementById('plan-entry-id').value;
       await postToSheet({
-        action: 'ADD_PLAN',
+        action: entryId ? 'EDIT_PLAN' : 'ADD_PLAN',
+        entryId,
         rmName: selectedRMName,
         client: document.getElementById('plan-client').value,
         asset: document.getElementById('plan-asset').value,
@@ -559,14 +871,15 @@
         expectedRedemption: document.getElementById('plan-red').value,
         prob: document.getElementById('plan-prob').value
       });
-      e.target.reset();
     }
 
     async function submitLedger(e) {
       e.preventDefault();
       closeModals();
+      const entryId = document.getElementById('ldg-entry-id').value;
       await postToSheet({
-        action: 'ADD_LEDGER',
+        action: entryId ? 'EDIT_LEDGER' : 'ADD_LEDGER',
+        entryId,
         rmName: selectedRMName,
         client: document.getElementById('ldg-client').value,
         asset: document.getElementById('ldg-asset').value,
@@ -574,7 +887,6 @@
         purchase: document.getElementById('ldg-pur').value,
         redemption: document.getElementById('ldg-red').value
       });
-      e.target.reset();
     }
 
     async function submitMaster(e) {
@@ -584,8 +896,13 @@
         action: 'UPDATE_MASTER',
         rmName: selectedRMName,
         aum: document.getElementById('mst-aum').value,
+        aumTarget: document.getElementById('mst-aum-t').value,
         revenue: document.getElementById('mst-rev').value,
-        sip: document.getElementById('mst-sip').value
+        revTarget: document.getElementById('mst-rev-t').value,
+        netMobTarget: document.getElementById('mst-mob-t').value,
+        m50Target: document.getElementById('mst-m50-t').value,
+        sip: document.getElementById('mst-sip').value,
+        sipTarget: document.getElementById('mst-sip-t').value
       });
     }
 
@@ -602,6 +919,12 @@
 
     async function updateActivity(param, target, actual) {
       await postToSheet({ action: 'UPDATE_ACTIVITY', rmName: selectedRMName, param, target, actual });
+    }
+
+    async function editActivityTarget(param, currentTarget, currentActual) {
+      const newTarget = prompt(`Enter new target for ${param}:`, currentTarget);
+      if (newTarget === null || isNaN(Number(newTarget))) return;
+      await postToSheet({ action: 'UPDATE_ACTIVITY', rmName: selectedRMName, param, target: Number(newTarget), actual: currentActual });
     }
 
     document.addEventListener('DOMContentLoaded', fetchSheetData);
