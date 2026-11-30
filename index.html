@@ -48,7 +48,7 @@
       padding-bottom: env(safe-area-inset-bottom);
     }
 
-    button, input, select { font-family: inherit; }
+    button, input, select, textarea { font-family: inherit; }
     .num { font-variant-numeric: tabular-nums; }
     .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
 
@@ -686,7 +686,7 @@
       .mob-tab-icon { font-size: 18px; line-height: 1; }
     }
 
-    /* Apple Bottom-Sheet / Center Modals + Batch Entry Cards */
+    /* Apple Bottom-Sheet / Center Modals + Batch & Excel Paste Builders */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -709,12 +709,12 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
     }
     .modal-sheet.wide-sheet {
-      max-width: 680px;
+      max-width: 720px;
     }
     @media (max-width: 600px) {
       .modal-backdrop { align-items: flex-end; padding: 0; }
@@ -726,7 +726,7 @@
     }
     .field { display: flex; flex-direction: column; gap: 6px; }
     .field label { font-size: 11px; font-weight: 600; color: var(--text-secondary); }
-    .field input, .field select {
+    .field input, .field select, .field textarea {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
@@ -736,7 +736,7 @@
       outline: none;
       width: 100%;
     }
-    .field input:focus, .field select:focus { border-color: var(--accent); }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
     .hint-box {
       font-size: 12px;
       color: var(--text-secondary);
@@ -754,12 +754,36 @@
     .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .modal-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
 
+    /* Mode Switcher inside Modal */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface);
+      padding: 3px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      align-self: flex-start;
+    }
+    .mode-btn {
+      padding: 6px 14px;
+      border-radius: 99px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
     /* Multi-Row Batch Builder Cards */
     .batch-list {
       display: flex;
       flex-direction: column;
       gap: 12px;
-      max-height: 52vh;
+      max-height: 50vh;
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -813,6 +837,85 @@
       border: 1px solid rgba(10, 132, 255, 0.25);
       border-radius: 12px;
       font-size: 12px;
+    }
+
+    /* Excel Paste Spec Box & Preview Table */
+    .excel-spec-card {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .excel-cols-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .excel-col-cell {
+      padding: 4px 6px;
+      background: var(--surface-elevated);
+      border-radius: 5px;
+      color: var(--accent);
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .excel-textarea {
+      font-family: 'JetBrains Mono', monospace !important;
+      font-size: 12px !important;
+      line-height: 1.5;
+      min-height: 120px;
+      resize: vertical;
+      white-space: pre;
+      overflow-x: auto;
+    }
+    .excel-error-box {
+      background: var(--rose-soft);
+      border: 1px solid rgba(255, 69, 58, 0.35);
+      color: var(--rose);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+    .excel-preview-wrap {
+      max-height: 170px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.3);
+    }
+    .excel-preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .excel-preview-table th {
+      text-align: left;
+      padding: 7px 10px;
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 11px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+    }
+    .excel-preview-table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
     }
   </style>
 </head>
@@ -880,15 +983,51 @@
     </form>
   </div>
 
-  <!-- MODAL: MULTI-CLIENT NET MOB PLAN ENTRY -->
+  <!-- MODAL: MULTI-CLIENT & EXCEL PASTE NET MOB PLAN -->
   <div class="modal-backdrop" id="plan-modal">
     <form class="modal-sheet wide-sheet" onsubmit="submitPlan(event)">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
         <h3 id="plan-modal-title" style="font-size:20px;">Add Net Mob Plan</h3>
-        <button type="button" id="plan-add-row-btn" class="btn-apple-secondary" style="padding:7px 14px;font-size:12px;" onclick="addPlanDraftRow()">+ Add Another Client</button>
+        <div id="plan-mode-switch" class="mode-switch">
+          <button type="button" id="plan-mode-manual" class="mode-btn active" onclick="setPlanModalMode('manual')">Manual Rows</button>
+          <button type="button" id="plan-mode-excel" class="mode-btn" onclick="setPlanModalMode('excel')">Paste from Excel</button>
+        </div>
       </div>
       <input type="hidden" id="plan-entry-id">
-      <div id="plan-batch-list" class="batch-list"></div>
+
+      <!-- Manual Multi-Row Section -->
+      <div id="plan-manual-section" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" id="plan-add-row-btn" class="btn-apple-secondary" style="padding:7px 14px;font-size:12px;" onclick="addPlanDraftRow()">+ Add Another Client</button>
+        </div>
+        <div id="plan-batch-list" class="batch-list"></div>
+      </div>
+
+      <!-- Strict Excel Paste Section -->
+      <div id="plan-excel-section" style="display:none;flex-direction:column;gap:12px;">
+        <div class="excel-spec-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12px;font-weight:700;color:var(--text);">Required 5-Column Excel Format (Copy & Paste directly from Excel):</span>
+            <button type="button" class="btn-apple-secondary" style="padding:5px 11px;font-size:11px;" onclick="copyExcelTemplate('PLAN')">Copy Excel Template</button>
+          </div>
+          <div class="excel-cols-strip">
+            <div class="excel-col-cell">1. Client Name</div>
+            <div class="excel-col-cell">2. Asset</div>
+            <div class="excel-col-cell">3. Inflow (Cr)</div>
+            <div class="excel-col-cell">4. Redemp (Cr)</div>
+            <div class="excel-col-cell">5. Prob (%)</div>
+          </div>
+          <div style="font-size:11px;color:var(--text-secondary);">
+            <strong>Allowed Assets:</strong> MF, SP, NSP, EMF, AR Shares, Leverage, Others · <strong>Allowed Prob:</strong> 100, 80, 50, 40, or 0 (Buffer)
+          </div>
+        </div>
+        <div class="field">
+          <textarea id="plan-excel-input" class="excel-textarea" placeholder="Paste rows from Excel here (e.g.&#10;Kothari	MF	2.50	0	80&#10;Mehta Family	SP	1.25	0.25	100)" oninput="parsePlanExcelPaste()"></textarea>
+        </div>
+        <div id="plan-excel-errors" class="excel-error-box" style="display:none;"></div>
+        <div id="plan-excel-preview"></div>
+      </div>
+
       <div id="plan-batch-summary" class="batch-summary-bar"></div>
       <div class="modal-actions" style="justify-content:flex-end;">
         <button type="button" class="btn-apple-secondary" onclick="closeModals()">Cancel</button>
@@ -897,15 +1036,51 @@
     </form>
   </div>
 
-  <!-- MODAL: MULTI-ENTRY REALIZED LEDGER -->
+  <!-- MODAL: MULTI-ENTRY & EXCEL PASTE REALIZED LEDGER -->
   <div class="modal-backdrop" id="ledger-modal">
     <form class="modal-sheet wide-sheet" onsubmit="submitLedger(event)">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
         <h3 id="ledger-modal-title" style="font-size:20px;">Log Realized Transactions</h3>
-        <button type="button" id="ldg-add-row-btn" class="btn-apple-secondary" style="padding:7px 14px;font-size:12px;" onclick="addLedgerDraftRow()">+ Add Another Entry</button>
+        <div id="ldg-mode-switch" class="mode-switch">
+          <button type="button" id="ldg-mode-manual" class="mode-btn active" onclick="setLedgerModalMode('manual')">Manual Rows</button>
+          <button type="button" id="ldg-mode-excel" class="mode-btn" onclick="setLedgerModalMode('excel')">Paste from Excel</button>
+        </div>
       </div>
       <input type="hidden" id="ldg-entry-id">
-      <div id="ldg-batch-list" class="batch-list"></div>
+
+      <!-- Manual Multi-Row Section -->
+      <div id="ldg-manual-section" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="button" id="ldg-add-row-btn" class="btn-apple-secondary" style="padding:7px 14px;font-size:12px;" onclick="addLedgerDraftRow()">+ Add Another Entry</button>
+        </div>
+        <div id="ldg-batch-list" class="batch-list"></div>
+      </div>
+
+      <!-- Strict Excel Paste Section -->
+      <div id="ldg-excel-section" style="display:none;flex-direction:column;gap:12px;">
+        <div class="excel-spec-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12px;font-weight:700;color:var(--text);">Required 5-Column Excel Format (Copy & Paste directly from Excel):</span>
+            <button type="button" class="btn-apple-secondary" style="padding:5px 11px;font-size:11px;" onclick="copyExcelTemplate('LEDGER')">Copy Excel Template</button>
+          </div>
+          <div class="excel-cols-strip">
+            <div class="excel-col-cell">1. Client Name</div>
+            <div class="excel-col-cell">2. Asset</div>
+            <div class="excel-col-cell">3. Month</div>
+            <div class="excel-col-cell">4. Purchase (Cr)</div>
+            <div class="excel-col-cell">5. Redemp (Cr)</div>
+          </div>
+          <div style="font-size:11px;color:var(--text-secondary);">
+            <strong>Allowed Assets:</strong> MF, SP, NSP, EMF, Shares, Leverage, Others · <strong>Month:</strong> e.g. November 2026 (or Nov)
+          </div>
+        </div>
+        <div class="field">
+          <textarea id="ldg-excel-input" class="excel-textarea" placeholder="Paste rows from Excel here (e.g.&#10;Murali	MF	November 2026	1.50	0&#10;Shah Holdings	SP	November 2026	3.00	0.50)" oninput="parseLedgerExcelPaste()"></textarea>
+        </div>
+        <div id="ldg-excel-errors" class="excel-error-box" style="display:none;"></div>
+        <div id="ldg-excel-preview"></div>
+      </div>
+
       <div id="ldg-batch-summary" class="batch-summary-bar"></div>
       <div class="modal-actions" style="justify-content:flex-end;">
         <button type="button" class="btn-apple-secondary" onclick="closeModals()">Cancel</button>
@@ -991,6 +1166,9 @@
     const ADMIN_CODES = ['903281', '935292'];
     const NOW_DATE = new Date();
     const CURRENT_MONTH_LABEL = NOW_DATE.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+    const CURRENT_STAMP_LABEL = NOW_DATE.toLocaleString('en-IN', {
+      day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true
+    });
 
     function getRemainingMonthsToMar2027() {
       const diff = (2027 - NOW_DATE.getFullYear()) * 12 + (2 - NOW_DATE.getMonth()) + 1;
@@ -1013,6 +1191,28 @@
       'MF Audit', 'PMS Audit', 'Insurance Audit', 'TNC Calculator', 'Leverage', 'SIP', 'M50'
     ];
 
+    const PLAN_ASSET_MAP = {
+      'mf': 'MF', 'mutual fund': 'MF', 'mutual funds': 'MF',
+      'sp': 'SP', 'structured product': 'SP', 'structured products': 'SP',
+      'nsp': 'NSP', 'new structured product': 'NSP',
+      'emf': 'EMF', 'equity mf': 'EMF', 'equity mutual fund': 'EMF',
+      'ar shares': 'AR Shares', 'shares': 'AR Shares',
+      'leverage': 'Leverage',
+      'others': 'Others', 'other': 'Others'
+    };
+
+    const LEDGER_ASSET_MAP = {
+      'mf': 'MF', 'mutual fund': 'MF', 'mutual funds': 'MF',
+      'sp': 'SP', 'structured product': 'SP', 'structured products': 'SP',
+      'nsp': 'NSP', 'new structured product': 'NSP',
+      'emf': 'EMF', 'equity mf': 'EMF', 'equity mutual fund': 'EMF',
+      'shares': 'Shares', 'ar shares': 'Shares',
+      'leverage': 'Leverage',
+      'others': 'Others', 'other': 'Others'
+    };
+
+    const ALLOWED_PROBS = [100, 80, 50, 40, 0];
+
     let allRMs = [];
     let selectedRMName = 'SUMMARY';
     let activeTab = 'overview';
@@ -1024,6 +1224,7 @@
 
     let sessionPin = sessionStorage.getItem('tp_active_pin') || '';
     let pendingActionCallback = null;
+    let backgroundSyncTimer = null;
 
     function escHtml(str) {
       return String(str ?? '')
@@ -1132,6 +1333,221 @@
       renderMainView();
     }
 
+    /* ============================================================
+       OPTIMISTIC RECALCULATION & INSTANT SYNC ENGINE
+       ============================================================ */
+    function recomputeRMDerivedMetrics(rm) {
+      let planWeighted = 0, planCommittedNet = 0, planBufferNet = 0;
+      (rm.plan || []).forEach(p => {
+        const net = Number(p.Expected_Amt || 0) - Number(p.Expected_Redemption || 0);
+        const prob = Number(p.Prob ?? 100);
+        if (prob === 0) {
+          planBufferNet += net;
+        } else {
+          planCommittedNet += net;
+          planWeighted += net * (prob / 100);
+        }
+      });
+      rm.planWeighted = planWeighted;
+      rm.planCommittedNet = planCommittedNet;
+      rm.planBufferNet = planBufferNet;
+
+      let realizedNetMob = 0;
+      (rm.ledger || []).forEach(l => {
+        realizedNetMob += Number(l.Purchase || 0) - Number(l.Redemption || 0);
+      });
+      rm.netMob = realizedNetMob;
+
+      const m50Item = (rm.activity || []).find(a => String(a.Param || '').trim().toLowerCase() === 'm50');
+      if (m50Item) {
+        rm.m50Actual = Number(m50Item.Actual || 0);
+        rm.m50Target = Number(m50Item.Target || rm.m50Target || 12);
+      }
+    }
+
+    function applyOptimisticMutation(payload) {
+      const action = payload.action;
+      const targetName = String(payload.rmName || payload.targetRmName || '').trim();
+      const rm = allRMs.find(r => r.name === targetName);
+
+      if (action === 'ADD_PLAN' && rm) {
+        rm.plan = rm.plan || [];
+        rm.plan.push({
+          Entry_ID: 'PLN-' + Date.now(),
+          RM: rm.name,
+          Client: payload.client,
+          Asset: payload.asset,
+          Expected_Amt: Number(payload.expectedAmt || 0),
+          Expected_Redemption: Number(payload.expectedRedemption || 0),
+          Prob: Number(payload.prob ?? 80)
+        });
+        rm.lastUpdated = CURRENT_STAMP_LABEL;
+        recomputeRMDerivedMetrics(rm);
+      } else if (action === 'ADD_PLAN_BATCH' && rm) {
+        rm.plan = rm.plan || [];
+        const base = Date.now();
+        (payload.entries || []).forEach((item, idx) => {
+          rm.plan.push({
+            Entry_ID: 'PLN-' + (base + idx),
+            RM: rm.name,
+            Client: item.client,
+            Asset: item.asset,
+            Expected_Amt: Number(item.expectedAmt || 0),
+            Expected_Redemption: Number(item.expectedRedemption || 0),
+            Prob: Number(item.prob ?? 80)
+          });
+        });
+        rm.lastUpdated = CURRENT_STAMP_LABEL;
+        recomputeRMDerivedMetrics(rm);
+      } else if (action === 'EDIT_PLAN' && rm) {
+        const entry = (rm.plan || []).find(p => String(p.Entry_ID) === String(payload.entryId));
+        if (entry) {
+          entry.Client = payload.client;
+          entry.Asset = payload.asset;
+          entry.Expected_Amt = Number(payload.expectedAmt || 0);
+          entry.Expected_Redemption = Number(payload.expectedRedemption || 0);
+          entry.Prob = Number(payload.prob ?? 80);
+          rm.lastUpdated = CURRENT_STAMP_LABEL;
+          recomputeRMDerivedMetrics(rm);
+        }
+      } else if (action === 'ADD_LEDGER' && rm) {
+        rm.ledger = rm.ledger || [];
+        rm.ledger.push({
+          Entry_ID: 'LDG-' + Date.now(),
+          RM: rm.name,
+          Client: payload.client,
+          Asset: payload.asset,
+          Month: payload.month,
+          Purchase: Number(payload.purchase || 0),
+          Redemption: Number(payload.redemption || 0)
+        });
+        rm.lastUpdated = CURRENT_STAMP_LABEL;
+        recomputeRMDerivedMetrics(rm);
+      } else if (action === 'ADD_LEDGER_BATCH' && rm) {
+        rm.ledger = rm.ledger || [];
+        const base = Date.now();
+        (payload.entries || []).forEach((item, idx) => {
+          rm.ledger.push({
+            Entry_ID: 'LDG-' + (base + idx),
+            RM: rm.name,
+            Client: item.client,
+            Asset: item.asset,
+            Month: item.month,
+            Purchase: Number(item.purchase || 0),
+            Redemption: Number(item.redemption || 0)
+          });
+        });
+        rm.lastUpdated = CURRENT_STAMP_LABEL;
+        recomputeRMDerivedMetrics(rm);
+      } else if (action === 'EDIT_LEDGER' && rm) {
+        const entry = (rm.ledger || []).find(l => String(l.Entry_ID) === String(payload.entryId));
+        if (entry) {
+          entry.Client = payload.client;
+          entry.Asset = payload.asset;
+          entry.Month = payload.month;
+          entry.Purchase = Number(payload.purchase || 0);
+          entry.Redemption = Number(payload.redemption || 0);
+          rm.lastUpdated = CURRENT_STAMP_LABEL;
+          recomputeRMDerivedMetrics(rm);
+        }
+      } else if (action === 'CONVERT_PLAN_TO_LEDGER' && rm) {
+        const idx = (rm.plan || []).findIndex(p => String(p.Entry_ID) === String(payload.entryId));
+        if (idx !== -1) {
+          const [deal] = rm.plan.splice(idx, 1);
+          rm.ledger = rm.ledger || [];
+          rm.ledger.push({
+            Entry_ID: 'LDG-' + Date.now(),
+            RM: rm.name,
+            Client: deal.Client,
+            Asset: deal.Asset,
+            Month: payload.month,
+            Purchase: Number(deal.Expected_Amt || 0),
+            Redemption: Number(deal.Expected_Redemption || 0)
+          });
+          rm.lastUpdated = CURRENT_STAMP_LABEL;
+          recomputeRMDerivedMetrics(rm);
+        }
+      } else if (action === 'DELETE_ENTRY' && rm) {
+        if (payload.table === 'PLAN') {
+          rm.plan = (rm.plan || []).filter(p => String(p.Entry_ID) !== String(payload.entryId));
+        } else {
+          rm.ledger = (rm.ledger || []).filter(l => String(l.Entry_ID) !== String(payload.entryId));
+        }
+        rm.lastUpdated = CURRENT_STAMP_LABEL;
+        recomputeRMDerivedMetrics(rm);
+      } else if (action === 'UPDATE_MASTER' && rm) {
+        rm.aum = Number(payload.aum || 0);
+        rm.aumTarget = Number(payload.aumTarget || 0);
+        rm.revenue = Number(payload.revenue || 0);
+        rm.revTarget = Number(payload.revTarget || 0);
+        rm.netMobTarget = Number(payload.netMobTarget || 0);
+        rm.m50Actual = Number(payload.m50Actual || 0);
+        rm.m50Target = Number(payload.m50Target || 12);
+        rm.sip = Number(payload.sip || 0);
+        rm.sipTarget = Number(payload.sipTarget || 0);
+        rm.lastUpdated = CURRENT_STAMP_LABEL;
+        rm.activity = rm.activity || [];
+        const m50Row = rm.activity.find(a => String(a.Param || '').toLowerCase() === 'm50');
+        if (m50Row) {
+          m50Row.Target = rm.m50Target;
+          m50Row.Actual = rm.m50Actual;
+        } else {
+          rm.activity.push({ Param: 'M50', Target: rm.m50Target, Actual: rm.m50Actual });
+        }
+      } else if (action === 'UPDATE_ACTIVITY' && rm) {
+        rm.activity = rm.activity || [];
+        const existing = rm.activity.find(a => String(a.Param || '').toLowerCase() === String(payload.param).toLowerCase());
+        if (existing) {
+          existing.Target = Number(payload.target || 1);
+          existing.Actual = Number(payload.actual || 0);
+        } else {
+          rm.activity.push({ Param: payload.param, Target: Number(payload.target || 1), Actual: Number(payload.actual || 0) });
+        }
+        rm.lastUpdated = CURRENT_STAMP_LABEL;
+        recomputeRMDerivedMetrics(rm);
+      } else if (action === 'MANAGE_RM') {
+        const existing = allRMs.find(r => r.name === payload.targetRmName);
+        if (existing) {
+          existing.name = payload.newName;
+          existing.teamPod = payload.teamPod;
+          existing.accessPin = payload.newPin;
+          existing.status = payload.status;
+          existing.lastUpdated = CURRENT_STAMP_LABEL;
+        } else {
+          allRMs.push({
+            name: payload.newName,
+            aum: 0,
+            aumTarget: Number(payload.aumTarget || 50),
+            revenue: 0,
+            revTarget: 1,
+            netMob: 0,
+            netMobTarget: Number(payload.netMobTarget || 15),
+            sip: 0,
+            sipTarget: 5,
+            m50Actual: 0,
+            m50Target: 12,
+            leverageFY26: 0,
+            lastUpdated: CURRENT_STAMP_LABEL,
+            accessPin: payload.newPin,
+            teamPod: payload.teamPod || 'Team Piyush',
+            status: payload.status || 'Active',
+            planWeighted: 0,
+            planCommittedNet: 0,
+            planBufferNet: 0,
+            plan: [],
+            ledger: [],
+            activity: []
+          });
+        }
+      } else if (action === 'DELETE_RM') {
+        allRMs = allRMs.filter(r => r.name !== payload.targetRmName);
+      }
+
+      // Immediately update the screen with 0ms latency
+      renderNavigation();
+      renderMainView();
+    }
+
     function loadViaJsonp(url) {
       return new Promise((resolve, reject) => {
         const callbackName = 'gsCallback_' + Date.now();
@@ -1161,10 +1577,10 @@
       });
     }
 
-    async function fetchSheetData() {
+    async function fetchSheetData(silent = false) {
       document.getElementById('current-month-badge').textContent = CURRENT_MONTH_LABEL;
       document.getElementById('runway-badge').textContent = `${REMAINING_MONTHS} Mos to Mar '27`;
-      setStatus('Syncing', '#ff9f0a');
+      if (!silent) setStatus('Syncing', '#ff9f0a');
       try {
         allRMs = await loadViaJsonp(APPS_SCRIPT_URL);
         renderNavigation();
@@ -1172,18 +1588,40 @@
         setStatus('Live', '#30d158');
       } catch (err) {
         setStatus('Offline', '#ff453a');
-        document.getElementById('main-view').innerHTML = `
-          <div class="bento-card" style="max-width:480px;margin:40px auto;">
-            <div style="font-weight:700;color:var(--rose);">Connection Issue</div>
-            <div style="font-size:13px;color:var(--text-secondary);">${err.message}</div>
-          </div>
-        `;
+        if (!silent && allRMs.length === 0) {
+          document.getElementById('main-view').innerHTML = `
+            <div class="bento-card" style="max-width:480px;margin:40px auto;">
+              <div style="font-weight:700;color:var(--rose);">Connection Issue</div>
+              <div style="font-size:13px;color:var(--text-secondary);">${err.message}</div>
+            </div>
+          `;
+        }
       }
     }
 
     function setStatus(text, color) {
       document.getElementById('sync-status').textContent = text;
       document.getElementById('sync-dot').style.background = color;
+    }
+
+    async function postToSheet(payload) {
+      // 1. Apply change immediately in the browser for instant feedback
+      applyOptimisticMutation(payload);
+      setStatus('Saved ✓', '#30d158');
+
+      // 2. Send to Google Apps Script in the background
+      fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ ...payload, pin: sessionPin })
+      }).catch(() => setStatus('Sync Retry', '#ff9f0a'));
+
+      // 3. Debounced silent verification pull after Google Sheets commits
+      clearTimeout(backgroundSyncTimer);
+      backgroundSyncTimer = setTimeout(() => {
+        fetchSheetData(true);
+      }, 2600);
     }
 
     function renderNavigation() {
@@ -1835,9 +2273,127 @@
     function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
 
     /* ============================================================
-       MULTI-ROW BATCH BUILDER: NET MOB PLAN
+       STRICT EXCEL PASTE & MULTI-ROW BUILDERS
        ============================================================ */
+    let planModalMode = 'manual';
     let planDraftRows = [];
+    let planParsedExcelRows = [];
+
+    let ledgerModalMode = 'manual';
+    let ledgerDraftRows = [];
+    let ledgerParsedExcelRows = [];
+
+    function normalizeFYMonth(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return null;
+      const lower = s.toLowerCase();
+      const exact = FY_MONTHS.find(m => m.toLowerCase() === lower);
+      if (exact) return exact;
+      const prefix = FY_MONTHS.find(m => m.toLowerCase().startsWith(lower + ' ') || m.toLowerCase().slice(0, 3) === lower.slice(0, 3) && lower.length >= 3);
+      return prefix || null;
+    }
+
+    function copyExcelTemplate(type) {
+      const header = type === 'PLAN'
+        ? 'Client Name\tAsset\tInflow (Cr)\tRedemption (Cr)\tProbability (%)\nSample Client\tMF\t1.50\t0\t80'
+        : `Client Name\tAsset\tMonth\tPurchase (Cr)\tRedemption (Cr)\nSample Client\tMF\t${CURRENT_MONTH_LABEL}\t1.50\t0`;
+      navigator.clipboard.writeText(header).then(() => {
+        alert('Excel format copied! Paste it into Excel (Ctrl+V / Cmd+V), fill in your rows, then copy and paste back here.');
+      }).catch(() => {
+        prompt('Copy this tab-separated Excel header:', header);
+      });
+    }
+
+    function setPlanModalMode(mode) {
+      planModalMode = mode;
+      document.getElementById('plan-mode-manual').classList.toggle('active', mode === 'manual');
+      document.getElementById('plan-mode-excel').classList.toggle('active', mode === 'excel');
+      document.getElementById('plan-manual-section').style.display = mode === 'manual' ? 'flex' : 'none';
+      document.getElementById('plan-excel-section').style.display = mode === 'excel' ? 'flex' : 'none';
+      if (mode === 'manual') {
+        updatePlanBatchSummary();
+      } else {
+        parsePlanExcelPaste();
+      }
+    }
+
+    function parsePlanExcelPaste() {
+      const raw = document.getElementById('plan-excel-input').value;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const valid = [];
+      const errors = [];
+
+      lines.forEach((line, idx) => {
+        const cols = line.split('\t').map(c => c.trim());
+        // Skip header row if user copied it from Excel
+        if (idx === 0 && /^client/i.test(cols[0] || '')) return;
+
+        if (cols.length < 5) {
+          errors.push(`Line ${idx + 1}: Expected 5 tab-separated columns (Client | Asset | Inflow | Redemp | Prob), found ${cols.length}.`);
+          return;
+        }
+        const [client, assetRaw, amtRaw, redRaw, probRaw] = cols;
+        if (!client) {
+          errors.push(`Line ${idx + 1}: Client Name is blank.`);
+          return;
+        }
+        const asset = PLAN_ASSET_MAP[assetRaw.toLowerCase()];
+        if (!asset) {
+          errors.push(`Line ${idx + 1}: Invalid Asset "${assetRaw}". Use MF, SP, NSP, EMF, AR Shares, Leverage, or Others.`);
+          return;
+        }
+        const amt = Number(amtRaw.replace(/,/g, ''));
+        const red = redRaw === '' ? 0 : Number(redRaw.replace(/,/g, ''));
+        if (isNaN(amt) || amt < 0 || isNaN(red) || red < 0) {
+          errors.push(`Line ${idx + 1}: Inflow ("${amtRaw}") and Redemption ("${redRaw}") must be valid numbers.`);
+          return;
+        }
+        const prob = Number(probRaw.replace('%', '').trim());
+        if (!ALLOWED_PROBS.includes(prob)) {
+          errors.push(`Line ${idx + 1}: Invalid Probability "${probRaw}". Use 100, 80, 50, 40, or 0.`);
+          return;
+        }
+        valid.push({ client, asset, expectedAmt: amt, expectedRedemption: red, prob });
+      });
+
+      planParsedExcelRows = valid;
+      const errBox = document.getElementById('plan-excel-errors');
+      if (errors.length > 0) {
+        errBox.style.display = 'block';
+        errBox.innerHTML = errors.map(e => `<div>• ${escHtml(e)}</div>`).join('');
+      } else {
+        errBox.style.display = 'none';
+      }
+
+      const prevDiv = document.getElementById('plan-excel-preview');
+      if (valid.length > 0) {
+        prevDiv.innerHTML = `
+          <div class="excel-preview-wrap">
+            <table class="excel-preview-table">
+              <thead><tr><th>Client</th><th>Asset</th><th>Inflow</th><th>Redemp</th><th>Prob</th></tr></thead>
+              <tbody>
+                ${valid.map(r => `<tr><td>${escHtml(r.client)}</td><td>${r.asset}</td><td class="num">₹${r.expectedAmt.toFixed(2)}</td><td class="num">₹${r.expectedRedemption.toFixed(2)}</td><td class="num">${r.prob}%</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        prevDiv.innerHTML = '';
+      }
+
+      let weightedTotal = 0, bufferTotal = 0;
+      valid.forEach(r => {
+        const net = r.expectedAmt - r.expectedRedemption;
+        if (r.prob === 0) bufferTotal += net;
+        else weightedTotal += net * (r.prob / 100);
+      });
+
+      document.getElementById('plan-batch-summary').innerHTML = `
+        <span><strong>${valid.length}</strong> valid ${valid.length === 1 ? 'row' : 'rows'} parsed${errors.length ? ` · <span style="color:var(--rose);">${errors.length} error(s)</span>` : ''}</span>
+        <span class="num">Weighted Net: <strong style="color:var(--emerald);">₹${weightedTotal.toFixed(2)} Cr</strong> · Buffer: <strong style="color:var(--amber);">₹${bufferTotal.toFixed(2)} Cr</strong></span>
+      `;
+      document.getElementById('plan-submit-btn').textContent = `Save ${valid.length} ${valid.length === 1 ? 'Client' : 'Clients'}`;
+    }
 
     function syncPlanDraftFromDOM() {
       const cards = document.querySelectorAll('#plan-batch-list .batch-row-card');
@@ -1893,7 +2449,7 @@
           <div class="batch-grid-top">
             <div class="field">
               <label>Client Name</label>
-              <input type="text" class="p-client" placeholder="e.g. Kothari" value="${escHtml(row.client)}" oninput="updatePlanBatchSummary()" required>
+              <input type="text" class="p-client" placeholder="e.g. Kothari" value="${escHtml(row.client)}" oninput="updatePlanBatchSummary()" ${planModalMode === 'manual' ? 'required' : ''}>
             </div>
             <div class="field">
               <label>Asset Class</label>
@@ -1905,7 +2461,7 @@
           <div class="batch-grid-bottom">
             <div class="field">
               <label>Inflow (Cr)</label>
-              <input type="number" step="0.001" class="p-amt" placeholder="0.00" value="${escHtml(row.amt)}" oninput="updatePlanBatchSummary()" required>
+              <input type="number" step="0.001" class="p-amt" placeholder="0.00" value="${escHtml(row.amt)}" oninput="updatePlanBatchSummary()" ${planModalMode === 'manual' ? 'required' : ''}>
             </div>
             <div class="field">
               <label>Redemp. (Cr)</label>
@@ -1942,8 +2498,14 @@
     function openAddPlanModal() {
       document.getElementById('plan-modal-title').textContent = `Add ${CURRENT_MONTH_LABEL} Plan`;
       document.getElementById('plan-entry-id').value = '';
+      document.getElementById('plan-mode-switch').style.display = 'inline-flex';
       document.getElementById('plan-add-row-btn').style.display = 'inline-block';
+      document.getElementById('plan-excel-input').value = '';
+      document.getElementById('plan-excel-errors').style.display = 'none';
+      document.getElementById('plan-excel-preview').innerHTML = '';
+      planParsedExcelRows = [];
       planDraftRows = [{ client: '', asset: 'MF', amt: '', red: '0', prob: '80' }];
+      setPlanModalMode('manual');
       renderPlanDraftRows();
       openModal('plan-modal');
     }
@@ -1954,6 +2516,7 @@
       if (!item) return;
       document.getElementById('plan-modal-title').textContent = 'Edit Plan Entry';
       document.getElementById('plan-entry-id').value = item.Entry_ID;
+      document.getElementById('plan-mode-switch').style.display = 'none';
       document.getElementById('plan-add-row-btn').style.display = 'none';
       planDraftRows = [{
         client: item.Client,
@@ -1962,14 +2525,104 @@
         red: String(item.Expected_Redemption || 0),
         prob: String(item.Prob ?? 80)
       }];
+      setPlanModalMode('manual');
       renderPlanDraftRows();
       openModal('plan-modal');
     }
 
     /* ============================================================
-       MULTI-ROW BATCH BUILDER: REALIZED LEDGER
+       REALIZED LEDGER: MANUAL MULTI-ROW & EXCEL PASTE
        ============================================================ */
-    let ledgerDraftRows = [];
+    function setLedgerModalMode(mode) {
+      ledgerModalMode = mode;
+      document.getElementById('ldg-mode-manual').classList.toggle('active', mode === 'manual');
+      document.getElementById('ldg-mode-excel').classList.toggle('active', mode === 'excel');
+      document.getElementById('ldg-manual-section').style.display = mode === 'manual' ? 'flex' : 'none';
+      document.getElementById('ldg-excel-section').style.display = mode === 'excel' ? 'flex' : 'none';
+      if (mode === 'manual') {
+        updateLedgerBatchSummary();
+      } else {
+        parseLedgerExcelPaste();
+      }
+    }
+
+    function parseLedgerExcelPaste() {
+      const raw = document.getElementById('ldg-excel-input').value;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const valid = [];
+      const errors = [];
+
+      lines.forEach((line, idx) => {
+        const cols = line.split('\t').map(c => c.trim());
+        // Skip header row if copied from Excel
+        if (idx === 0 && /^client/i.test(cols[0] || '')) return;
+
+        if (cols.length < 5) {
+          errors.push(`Line ${idx + 1}: Expected 5 tab-separated columns (Client | Asset | Month | Purchase | Redemption), found ${cols.length}.`);
+          return;
+        }
+        const [client, assetRaw, monthRaw, purRaw, redRaw] = cols;
+        if (!client) {
+          errors.push(`Line ${idx + 1}: Client Name is blank.`);
+          return;
+        }
+        const asset = LEDGER_ASSET_MAP[assetRaw.toLowerCase()];
+        if (!asset) {
+          errors.push(`Line ${idx + 1}: Invalid Asset "${assetRaw}". Use MF, SP, NSP, EMF, Shares, Leverage, or Others.`);
+          return;
+        }
+        const month = normalizeFYMonth(monthRaw);
+        if (!month) {
+          errors.push(`Line ${idx + 1}: Invalid Month "${monthRaw}". Use e.g. November 2026 or Nov.`);
+          return;
+        }
+        const pur = purRaw === '' ? 0 : Number(purRaw.replace(/,/g, ''));
+        const red = redRaw === '' ? 0 : Number(redRaw.replace(/,/g, ''));
+        if (isNaN(pur) || pur < 0 || isNaN(red) || red < 0) {
+          errors.push(`Line ${idx + 1}: Purchase ("${purRaw}") and Redemption ("${redRaw}") must be valid numbers.`);
+          return;
+        }
+        valid.push({ client, asset, month, purchase: pur, redemption: red });
+      });
+
+      ledgerParsedExcelRows = valid;
+      const errBox = document.getElementById('ldg-excel-errors');
+      if (errors.length > 0) {
+        errBox.style.display = 'block';
+        errBox.innerHTML = errors.map(e => `<div>• ${escHtml(e)}</div>`).join('');
+      } else {
+        errBox.style.display = 'none';
+      }
+
+      const prevDiv = document.getElementById('ldg-excel-preview');
+      if (valid.length > 0) {
+        prevDiv.innerHTML = `
+          <div class="excel-preview-wrap">
+            <table class="excel-preview-table">
+              <thead><tr><th>Client</th><th>Asset</th><th>Month</th><th>Purchase</th><th>Redemp</th></tr></thead>
+              <tbody>
+                ${valid.map(r => `<tr><td>${escHtml(r.client)}</td><td>${r.asset}</td><td>${r.month}</td><td class="num">₹${r.purchase.toFixed(3)}</td><td class="num">₹${r.redemption.toFixed(3)}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        prevDiv.innerHTML = '';
+      }
+
+      let grossIn = 0, grossOut = 0;
+      valid.forEach(r => {
+        grossIn += r.purchase;
+        grossOut += r.redemption;
+      });
+      const net = grossIn - grossOut;
+
+      document.getElementById('ldg-batch-summary').innerHTML = `
+        <span><strong>${valid.length}</strong> valid ${valid.length === 1 ? 'row' : 'rows'} parsed${errors.length ? ` · <span style="color:var(--rose);">${errors.length} error(s)</span>` : ''}</span>
+        <span class="num">In: <strong>₹${grossIn.toFixed(3)}</strong> · Out: <strong>₹${grossOut.toFixed(3)}</strong> · Net: <strong style="color:${net >= 0 ? 'var(--emerald)' : 'var(--rose)'};">${net >= 0 ? '+' : ''}₹${net.toFixed(3)} Cr</strong></span>
+      `;
+      document.getElementById('ldg-submit-btn').textContent = `Save ${valid.length} ${valid.length === 1 ? 'Entry' : 'Entries'}`;
+    }
 
     function syncLedgerDraftFromDOM() {
       const cards = document.querySelectorAll('#ldg-batch-list .batch-row-card');
@@ -2017,7 +2670,7 @@
           <div class="batch-grid-top">
             <div class="field">
               <label>Client Name</label>
-              <input type="text" class="l-client" placeholder="e.g. Murali" value="${escHtml(row.client)}" oninput="updateLedgerBatchSummary()" required>
+              <input type="text" class="l-client" placeholder="e.g. Murali" value="${escHtml(row.client)}" oninput="updateLedgerBatchSummary()" ${ledgerModalMode === 'manual' ? 'required' : ''}>
             </div>
             <div class="field">
               <label>Asset Class</label>
@@ -2029,11 +2682,11 @@
           <div class="batch-grid-bottom">
             <div class="field">
               <label>Purchase (Cr)</label>
-              <input type="number" step="0.0001" class="l-pur" value="${escHtml(row.pur)}" oninput="updateLedgerBatchSummary()" required>
+              <input type="number" step="0.0001" class="l-pur" value="${escHtml(row.pur)}" oninput="updateLedgerBatchSummary()" ${ledgerModalMode === 'manual' ? 'required' : ''}>
             </div>
             <div class="field">
               <label>Redemp. (Cr)</label>
-              <input type="number" step="0.0001" class="l-red" value="${escHtml(row.red)}" oninput="updateLedgerBatchSummary()" required>
+              <input type="number" step="0.0001" class="l-red" value="${escHtml(row.red)}" oninput="updateLedgerBatchSummary()" ${ledgerModalMode === 'manual' ? 'required' : ''}>
             </div>
             <div class="field">
               <label>Month</label>
@@ -2066,8 +2719,14 @@
     function openAddLedgerModal() {
       document.getElementById('ledger-modal-title').textContent = 'Log Realized Transactions';
       document.getElementById('ldg-entry-id').value = '';
+      document.getElementById('ldg-mode-switch').style.display = 'inline-flex';
       document.getElementById('ldg-add-row-btn').style.display = 'inline-block';
+      document.getElementById('ldg-excel-input').value = '';
+      document.getElementById('ldg-excel-errors').style.display = 'none';
+      document.getElementById('ldg-excel-preview').innerHTML = '';
+      ledgerParsedExcelRows = [];
       ledgerDraftRows = [{ client: '', asset: 'MF', month: CURRENT_MONTH_LABEL, pur: '0', red: '0' }];
+      setLedgerModalMode('manual');
       renderLedgerDraftRows();
       openModal('ledger-modal');
     }
@@ -2078,8 +2737,9 @@
       if (!item) return;
       document.getElementById('ledger-modal-title').textContent = 'Edit Transaction';
       document.getElementById('ldg-entry-id').value = item.Entry_ID;
+      document.getElementById('ldg-mode-switch').style.display = 'none';
       document.getElementById('ldg-add-row-btn').style.display = 'none';
-      const normalizedMonth = FY_MONTHS.find(m => m.toLowerCase() === String(item.Month).trim().toLowerCase() || m.toLowerCase().startsWith(String(item.Month).trim().toLowerCase() + ' ')) || CURRENT_MONTH_LABEL;
+      const normalizedMonth = normalizeFYMonth(item.Month) || CURRENT_MONTH_LABEL;
       ledgerDraftRows = [{
         client: item.Client,
         asset: item.Asset,
@@ -2087,6 +2747,7 @@
         pur: String(item.Purchase),
         red: String(item.Redemption)
       }];
+      setLedgerModalMode('manual');
       renderLedgerDraftRows();
       openModal('ledger-modal');
     }
@@ -2149,17 +2810,6 @@
       }
     }
 
-    async function postToSheet(payload) {
-      setStatus('Saving', '#ff9f0a');
-      await fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ ...payload, pin: sessionPin })
-      });
-      setTimeout(fetchSheetData, 1200);
-    }
-
     async function submitRosterUpdate(e) {
       e.preventDefault();
       closeModals();
@@ -2203,12 +2853,12 @@
 
     async function submitPlan(e) {
       e.preventDefault();
-      syncPlanDraftFromDOM();
       const entryId = document.getElementById('plan-entry-id').value;
-      closeModals();
 
       if (entryId) {
+        syncPlanDraftFromDOM();
         const row = planDraftRows[0];
+        closeModals();
         await postToSheet({
           action: 'EDIT_PLAN',
           entryId,
@@ -2219,7 +2869,24 @@
           expectedRedemption: row.red,
           prob: row.prob
         });
+        return;
+      }
+
+      if (planModalMode === 'excel') {
+        parsePlanExcelPaste();
+        if (document.getElementById('plan-excel-errors').style.display !== 'none') {
+          alert('Please fix the highlighted Excel format errors before saving.');
+          return;
+        }
+        if (planParsedExcelRows.length === 0) return;
+        closeModals();
+        await postToSheet({
+          action: 'ADD_PLAN_BATCH',
+          rmName: selectedRMName,
+          entries: planParsedExcelRows
+        });
       } else {
+        syncPlanDraftFromDOM();
         const cleanEntries = planDraftRows
           .filter(r => r.client && r.client.trim())
           .map(r => ({
@@ -2230,6 +2897,7 @@
             prob: r.prob
           }));
         if (cleanEntries.length === 0) return;
+        closeModals();
         await postToSheet({
           action: 'ADD_PLAN_BATCH',
           rmName: selectedRMName,
@@ -2240,12 +2908,12 @@
 
     async function submitLedger(e) {
       e.preventDefault();
-      syncLedgerDraftFromDOM();
       const entryId = document.getElementById('ldg-entry-id').value;
-      closeModals();
 
       if (entryId) {
+        syncLedgerDraftFromDOM();
         const row = ledgerDraftRows[0];
+        closeModals();
         await postToSheet({
           action: 'EDIT_LEDGER',
           entryId,
@@ -2256,7 +2924,24 @@
           purchase: row.pur,
           redemption: row.red
         });
+        return;
+      }
+
+      if (ledgerModalMode === 'excel') {
+        parseLedgerExcelPaste();
+        if (document.getElementById('ldg-excel-errors').style.display !== 'none') {
+          alert('Please fix the highlighted Excel format errors before saving.');
+          return;
+        }
+        if (ledgerParsedExcelRows.length === 0) return;
+        closeModals();
+        await postToSheet({
+          action: 'ADD_LEDGER_BATCH',
+          rmName: selectedRMName,
+          entries: ledgerParsedExcelRows
+        });
       } else {
+        syncLedgerDraftFromDOM();
         const cleanEntries = ledgerDraftRows
           .filter(r => r.client && r.client.trim())
           .map(r => ({
@@ -2267,6 +2952,7 @@
             redemption: r.red
           }));
         if (cleanEntries.length === 0) return;
+        closeModals();
         await postToSheet({
           action: 'ADD_LEDGER_BATCH',
           rmName: selectedRMName,
@@ -2315,7 +3001,7 @@
     }
 
     window.addEventListener('resize', renderNavigation);
-    document.addEventListener('DOMContentLoaded', fetchSheetData);
+    document.addEventListener('DOMContentLoaded', () => fetchSheetData(false));
   </script>
 </body>
 </html>
