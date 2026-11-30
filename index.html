@@ -378,6 +378,76 @@
       color: var(--emerald);
     }
 
+    /* Monthly Revenue Target Box (Editable Trail + Upfront in Crs) */
+    .rev-month-card {
+      grid-column: span 2;
+    }
+    @media (max-width: 680px) {
+      .rev-month-card {
+        grid-column: span 1;
+      }
+    }
+    .rev-month-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+    @media (max-width: 540px) {
+      .rev-month-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .rev-month-total-box {
+        grid-column: span 2;
+      }
+    }
+    .rev-sub-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      transition: border-color 0.15s ease;
+    }
+    .rev-sub-box:focus-within {
+      border-color: var(--accent);
+    }
+    .rev-sub-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .rev-editable-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      outline: none;
+      padding: 2px 0;
+    }
+    .rev-editable-input:read-only {
+      cursor: pointer;
+    }
+    .rev-month-total-box {
+      background: var(--accent-soft);
+      border: 1px solid rgba(10, 132, 255, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
     /* Separate Team Sections on Main Dashboard */
     .team-pod-section {
       display: flex;
@@ -1334,6 +1404,46 @@
     }
 
     /* ============================================================
+       MONTHLY REVENUE TARGET (TRAIL + UPFRONT IN CRS) HANDLERS
+       ============================================================ */
+    function handleMonthlyRevInput(field, rawVal) {
+      const rm = allRMs.find(r => r.name === selectedRMName);
+      if (!rm) return;
+      const val = parseFloat(rawVal);
+      const numVal = isNaN(val) ? 0 : val;
+      if (field === 'trail') {
+        rm.monthlyTrailTarget = numVal;
+      } else {
+        rm.monthlyUpfrontTarget = numVal;
+      }
+      const total = Number(rm.monthlyTrailTarget || 0) + Number(rm.monthlyUpfrontTarget || 0);
+      rm.monthlyRevTargetTotal = total;
+      const totalEl = document.getElementById('monthly-rev-target-total-display');
+      if (totalEl) {
+        totalEl.textContent = `₹${total.toFixed(2)} Cr`;
+      }
+    }
+
+    async function saveMonthlyRevTarget() {
+      const rm = allRMs.find(r => r.name === selectedRMName);
+      if (!rm) return;
+      const trailInput = document.getElementById('rm-monthly-trail-input');
+      const upfrontInput = document.getElementById('rm-monthly-upfront-input');
+      const trail = parseFloat(trailInput ? trailInput.value : rm.monthlyTrailTarget) || 0;
+      const upfront = parseFloat(upfrontInput ? upfrontInput.value : rm.monthlyUpfrontTarget) || 0;
+
+      if (trailInput) trailInput.value = trail.toFixed(2);
+      if (upfrontInput) upfrontInput.value = upfront.toFixed(2);
+
+      await postToSheet({
+        action: 'UPDATE_MONTHLY_REV_TARGET',
+        rmName: rm.name,
+        monthlyTrailTarget: trail,
+        monthlyUpfrontTarget: upfront
+      });
+    }
+
+    /* ============================================================
        OPTIMISTIC RECALCULATION & INSTANT SYNC ENGINE
        ============================================================ */
     function recomputeRMDerivedMetrics(rm) {
@@ -1370,7 +1480,14 @@
       const targetName = String(payload.rmName || payload.targetRmName || '').trim();
       const rm = allRMs.find(r => r.name === targetName);
 
-      if (action === 'ADD_PLAN' && rm) {
+      if (action === 'UPDATE_MONTHLY_REV_TARGET' && rm) {
+        const trail = Number(payload.monthlyTrailTarget || 0);
+        const upfront = Number(payload.monthlyUpfrontTarget || 0);
+        rm.monthlyTrailTarget = trail;
+        rm.monthlyUpfrontTarget = upfront;
+        rm.monthlyRevTargetTotal = trail + upfront;
+        rm.lastUpdated = CURRENT_STAMP_LABEL;
+      } else if (action === 'ADD_PLAN' && rm) {
         rm.plan = rm.plan || [];
         rm.plan.push({
           Entry_ID: 'PLN-' + Date.now(),
@@ -1527,6 +1644,9 @@
             m50Actual: 0,
             m50Target: 12,
             leverageFY26: 0,
+            monthlyTrailTarget: 0,
+            monthlyUpfrontTarget: 0,
+            monthlyRevTargetTotal: 0,
             lastUpdated: CURRENT_STAMP_LABEL,
             accessPin: payload.newPin,
             teamPod: payload.teamPod || 'Team Piyush',
@@ -1613,11 +1733,9 @@
     }
 
     async function postToSheet(payload) {
-      // 1. Apply change immediately in the browser for 0ms instant feedback
       applyOptimisticMutation(payload);
       setStatus('Saved ✓', '#30d158');
 
-      // 2. Send to Google Apps Script (if batch, also send individual requests so even an un-updated Code.gs saves every row)
       try {
         if (payload.action === 'ADD_PLAN_BATCH') {
           for (const item of (payload.entries || [])) {
@@ -1650,7 +1768,6 @@
         setStatus('Sync Retry', '#ff9f0a');
       }
 
-      // 3. Debounced silent verification pull after Google Sheets commits
       clearTimeout(backgroundSyncTimer);
       backgroundSyncTimer = setTimeout(() => {
         fetchSheetData(true);
@@ -1759,6 +1876,7 @@
       const mobPct = rm.netMobTarget > 0 ? Math.min(100, Math.max(0, (rm.netMob / rm.netMobTarget) * 100)) : 0;
       const effectivePod = resolveEffectivePod(rm, activeRMs);
       const lead = isTeamLeader(rm, activeRMs);
+      const monthRevTotal = (Number(rm.monthlyTrailTarget || 0) + Number(rm.monthlyUpfrontTarget || 0));
 
       return `
         <div class="rm-scorecard" onclick="selectRM('${rm.name}')">
@@ -1794,14 +1912,14 @@
               <div class="stat-mini-ask">${revAsk > 0 ? `Ask: ₹${revAsk.toFixed(2)} Cr/mo` : '✓ Met'}</div>
             </div>
             <div>
+              <div class="stat-mini-label">Monthly Rev Target</div>
+              <div class="stat-mini-val num" style="color:var(--accent);">₹${monthRevTotal.toFixed(2)} Cr</div>
+              <div style="font-size:11px;color:var(--text-tertiary);">T: ${Number(rm.monthlyTrailTarget || 0).toFixed(2)} · U: ${Number(rm.monthlyUpfrontTarget || 0).toFixed(2)}</div>
+            </div>
+            <div>
               <div class="stat-mini-label">Mission 50</div>
               <div class="stat-mini-val num">${rm.m50Actual || 0} / ${rm.m50Target || 12}</div>
               <div class="stat-mini-ask">${m50Ask > 0 ? `Ask: ${m50Ask.toFixed(2)}/mo` : '✓ Met'}</div>
-            </div>
-            <div>
-              <div class="stat-mini-label">AUM Book</div>
-              <div class="stat-mini-val num">₹${Number(rm.aum || 0).toFixed(1)} / ${Number(rm.aumTarget || 0).toFixed(0)} Cr</div>
-              <div style="font-size:11px;color:var(--text-tertiary);">Updated ${rm.lastUpdated ? rm.lastUpdated.split(',')[0] : '—'}</div>
             </div>
           </div>
         </div>
@@ -1975,6 +2093,10 @@
       const m50Ask = calcMonthlyAsk(m50Target, m50Actual);
       const sipAsk = calcMonthlyAsk(rm.sipTarget, rm.sip);
 
+      const trailTarget = Number(rm.monthlyTrailTarget || 0);
+      const upfrontTarget = Number(rm.monthlyUpfrontTarget || 0);
+      const totalMonthlyRevTarget = trailTarget + upfrontTarget;
+
       let bodyHTML = '';
 
       if (activeTab === 'overview') {
@@ -2015,6 +2137,61 @@
               <div class="ask-chip ${revAsk === 0 ? 'met' : ''}">
                 <span>New Ask (${REMAINING_MONTHS}m)</span>
                 <span class="num">${revAsk > 0 ? `₹${revAsk.toFixed(2)} Cr/mo` : 'Met'}</span>
+              </div>
+            </div>
+
+            <!-- Revenue Target for the Month Card (Trail + Upfront in Crs) -->
+            <div class="bento-card rev-month-card">
+              <div class="bento-label">
+                <span>Revenue Target for the Month</span>
+                <span style="color:var(--accent);">${CURRENT_MONTH_LABEL} · All in Crs</span>
+              </div>
+              <div class="rev-month-grid">
+                <div class="rev-sub-box" onclick="${unlocked ? "document.getElementById('rm-monthly-trail-input').focus()" : "requireAuth(() => setTimeout(() => document.getElementById('rm-monthly-trail-input')?.focus(), 100))"}">
+                  <div class="rev-sub-label">
+                    <span>Trail Income (Cr)</span>
+                    <span style="font-size:10px;color:var(--text-tertiary);">✎ Edit</span>
+                  </div>
+                  <input
+                    id="rm-monthly-trail-input"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    class="rev-editable-input num"
+                    value="${trailTarget.toFixed(2)}"
+                    ${unlocked ? '' : 'readonly'}
+                    oninput="handleMonthlyRevInput('trail', this.value)"
+                    onchange="saveMonthlyRevTarget()"
+                  />
+                </div>
+
+                <div class="rev-sub-box" onclick="${unlocked ? "document.getElementById('rm-monthly-upfront-input').focus()" : "requireAuth(() => setTimeout(() => document.getElementById('rm-monthly-upfront-input')?.focus(), 100))"}">
+                  <div class="rev-sub-label">
+                    <span>Upfront Revenue (Cr)</span>
+                    <span style="font-size:10px;color:var(--text-tertiary);">✎ Edit</span>
+                  </div>
+                  <input
+                    id="rm-monthly-upfront-input"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    class="rev-editable-input num"
+                    value="${upfrontTarget.toFixed(2)}"
+                    ${unlocked ? '' : 'readonly'}
+                    oninput="handleMonthlyRevInput('upfront', this.value)"
+                    onchange="saveMonthlyRevTarget()"
+                  />
+                </div>
+
+                <div class="rev-month-total-box">
+                  <div class="rev-sub-label" style="color:var(--accent);">
+                    <span>Target Taken</span>
+                    <span>Total</span>
+                  </div>
+                  <div id="monthly-rev-target-total-display" class="num" style="font-size:22px;font-weight:800;color:var(--accent);letter-spacing:-0.02em;">
+                    ₹${totalMonthlyRevTarget.toFixed(2)} Cr
+                  </div>
+                </div>
               </div>
             </div>
 
