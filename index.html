@@ -56,6 +56,16 @@
       border-radius: 7px;
       font-size: 12px;
     }
+    .top-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .badge-month {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      background: rgba(99, 102, 241, 0.16);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
     .badge-live {
       font-family: 'DM Mono', monospace;
       font-size: 11px;
@@ -209,7 +219,7 @@
     }
 
     /* KPI Grid */
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; }
     .kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -217,7 +227,7 @@
       padding: 16px;
     }
     .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sub); }
-    .kpi-val { font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 700; margin: 6px 0; }
+    .kpi-val { font-family: 'DM Mono', monospace; font-size: 21px; font-weight: 700; margin: 6px 0; }
     .kpi-sub { font-size: 12px; color: var(--sub); }
     .prog-track { height: 5px; background: rgba(255,255,255,0.07); border-radius: 99px; margin-top: 10px; overflow: hidden; }
     .prog-fill { height: 100%; background: linear-gradient(90deg, var(--indigo), var(--teal)); border-radius: 99px; }
@@ -334,7 +344,10 @@
       <span class="brand-pill">TP</span>
       <span>Team Piyush | RM Workstation</span>
     </div>
-    <div class="badge-live" id="sync-status">Connecting...</div>
+    <div class="top-badges">
+      <div class="badge-month" id="current-month-badge">Active Month: November 2026</div>
+      <div class="badge-live" id="sync-status">Connecting...</div>
+    </div>
   </header>
 
   <div class="layout">
@@ -400,20 +413,17 @@
           </select>
         </div>
         <div class="field">
-          <label>Settlement Month</label>
+          <label>Settlement Month (2026)</label>
           <select id="ldg-month">
-            <option value="April">April</option>
-            <option value="May">May</option>
-            <option value="June">June</option>
-            <option value="July">July</option>
-            <option value="August">August</option>
-            <option value="September">September</option>
-            <option value="October">October</option>
-            <option value="November" selected>November</option>
-            <option value="December">December</option>
-            <option value="January">January</option>
-            <option value="February">February</option>
-            <option value="March">March</option>
+            <option value="April 2026">April 2026</option>
+            <option value="May 2026">May 2026</option>
+            <option value="June 2026">June 2026</option>
+            <option value="July 2026">July 2026</option>
+            <option value="August 2026">August 2026</option>
+            <option value="September 2026">September 2026</option>
+            <option value="October 2026">October 2026</option>
+            <option value="November 2026" selected>November 2026</option>
+            <option value="December 2026">December 2026</option>
           </select>
         </div>
       </div>
@@ -442,11 +452,15 @@
       </div>
       <div class="field-row">
         <div class="field"><label>Net Mob Target (Cr)</label><input type="number" step="0.01" id="mst-mob-t" required></div>
-        <div class="field"><label>Mission 50 Target</label><input type="number" step="1" id="mst-m50-t" required></div>
+        <div class="field"><label>SIP Book Actual (L)</label><input type="number" step="0.01" id="mst-sip" required></div>
       </div>
       <div class="field-row">
-        <div class="field"><label>SIP Book Actual (L)</label><input type="number" step="0.01" id="mst-sip" required></div>
-        <div class="field"><label>SIP Book Target (L)</label><input type="number" step="0.01" id="mst-sip-t" required></div>
+        <div class="field"><label>Mission 50 Actual (Done)</label><input type="number" step="1" id="mst-m50-a" required></div>
+        <div class="field"><label>Mission 50 Target</label><input type="number" step="1" id="mst-m50-t" required></div>
+      </div>
+      <div class="field">
+        <label>SIP Book Target (L)</label>
+        <input type="number" step="0.01" id="mst-sip-t" required>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn-ghost" onclick="closeModals()">Cancel</button>
@@ -458,6 +472,13 @@
   <script>
     // PASTE YOUR WORKING /exec URL INSIDE THE QUOTES BELOW:
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyJeI6rrOtKbJ6LyL6kM2_h01qbUI65346eh8FSY7qGGgcsiv3tHQBvcJb8QbXKI8f87w/exec';
+
+    const CURRENT_MONTH_LABEL = new Date().toLocaleString('en-US', { month: 'long' }) + ' 2026';
+
+    const MONTHS_2026 = [
+      'April 2026', 'May 2026', 'June 2026', 'July 2026', 'August 2026',
+      'September 2026', 'October 2026', 'November 2026', 'December 2026'
+    ];
 
     const DEFAULT_ACTIVITY_PARAMS = [
       'Client Meetings', 'Product Meetings', 'WILLs', 'DE Audit',
@@ -503,6 +524,7 @@
     }
 
     async function fetchSheetData() {
+      document.getElementById('current-month-badge').textContent = `Active Month: ${CURRENT_MONTH_LABEL}`;
       setStatus('Syncing with Google Sheet...', '#f59e0b');
       try {
         const parsed = await loadViaJsonp(APPS_SCRIPT_URL);
@@ -538,7 +560,7 @@
           <div class="rm-btn-name">${rm.name}</div>
           <div class="rm-btn-meta">
             <span>AUM: ₹${Number(rm.aum || 0).toFixed(1)}Cr</span>
-            <span style="color:var(--teal)">Plan: ₹${Number(rm.planWeighted || 0).toFixed(2)}Cr</span>
+            <span style="color:var(--teal)">M50: ${rm.m50Actual || 0}/${rm.m50Target || 12}</span>
           </div>
         </button>
       `).join('');
@@ -565,6 +587,9 @@
       const revPct = rm.revTarget > 0 ? Math.min(100, (rm.revenue / rm.revTarget) * 100) : 0;
       const mobPct = rm.netMobTarget > 0 ? Math.min(100, Math.max(0, (rm.netMob / rm.netMobTarget) * 100)) : 0;
       const sipPct = rm.sipTarget > 0 ? Math.min(100, (rm.sip / rm.sipTarget) * 100) : 0;
+      const m50Actual = Number(rm.m50Actual || 0);
+      const m50Target = Number(rm.m50Target || 12);
+      const m50Pct = m50Target > 0 ? Math.min(100, (m50Actual / m50Target) * 100) : 0;
 
       let tabContentHTML = '';
 
@@ -588,6 +613,12 @@
               <div class="kpi-val" style="color:var(--emerald)">₹${Number(rm.netMob || 0).toFixed(2)} Cr</div>
               <div class="kpi-sub">Target: ₹${Number(rm.netMobTarget || 0).toFixed(0)} Cr</div>
               <div class="prog-track"><div class="prog-fill" style="width:${mobPct}%"></div></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Mission 50 (${m50Pct.toFixed(0)}%)</div>
+              <div class="kpi-val" style="color:var(--violet)">${m50Actual} / ${m50Target}</div>
+              <div class="kpi-sub">${Math.max(0, m50Target - m50Actual)} remaining to target</div>
+              <div class="prog-track"><div class="prog-fill" style="width:${m50Pct}%"></div></div>
             </div>
             <div class="kpi-card">
               <div class="kpi-label">Weighted Pipeline</div>
@@ -615,8 +646,11 @@
       document.getElementById('main-view').innerHTML = `
         <div class="header-bar">
           <div>
-            <h2 style="font-size:22px;">${rm.name}</h2>
-            <div style="font-size:12px;color:var(--sub);margin-top:2px;">Click any "Edit" button or "+" stepper to update Google Sheets live</div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <h2 style="font-size:22px;">${rm.name}</h2>
+              <span class="badge-month">${CURRENT_MONTH_LABEL}</span>
+            </div>
+            <div style="font-size:12px;color:var(--sub);margin-top:4px;">Click any "Edit" button or "+" stepper to update Google Sheets live</div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
             <button class="btn-ghost" onclick="openMasterModal()">✎ Edit Master KPIs & Targets</button>
@@ -722,8 +756,9 @@
         `;
       }).join('') || `<tr><td colspan="7" style="text-align:center;color:var(--sub);padding:20px;">No matching ledger entries found.</td></tr>`;
 
-      const months = ['ALL', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'January', 'February', 'March'];
-      const monthOptions = months.map(m => `<option value="${m}" ${ledgerMonthFilter === m ? 'selected' : ''}>${m === 'ALL' ? 'All Months' : m}</option>`).join('');
+      const monthOptions = ['ALL', ...MONTHS_2026].map(m =>
+        `<option value="${m}" ${ledgerMonthFilter === m ? 'selected' : ''}>${m === 'ALL' ? 'All Months (2026)' : m}</option>`
+      ).join('');
 
       return `
         <div class="section-card">
@@ -753,11 +788,11 @@
       });
 
       const cards = DEFAULT_ACTIVITY_PARAMS.map(param => {
-        const item = activityMap[param] || { target: 1, actual: 0 };
+        const item = activityMap[param] || { target: param === 'M50' ? (rm.m50Target || 12) : 1, actual: param === 'M50' ? (rm.m50Actual || 0) : 0 };
         return `
           <div class="act-item">
             <div>
-              <div style="font-size:13px;font-weight:700;">${param}</div>
+              <div style="font-size:13px;font-weight:700;">${param === 'M50' ? 'Mission 50 (M50)' : param}</div>
               <span class="target-edit-link" onclick="editActivityTarget('${param}', ${item.target}, ${item.actual})">
                 Target: ${item.target} (edit)
               </span>
@@ -773,7 +808,7 @@
 
       return `
         <div class="section-card">
-          <div class="section-head"><span>Activity & Audit Tracker (Tap + / - for Actuals, or click Target to edit)</span></div>
+          <div class="section-head"><span>Activity & Audit Tracker (${CURRENT_MONTH_LABEL} — Tap + / - for Actuals, or click Target to edit)</span></div>
           <div class="act-grid">${cards}</div>
         </div>
       `;
@@ -812,7 +847,7 @@
       document.getElementById('ldg-entry-id').value = '';
       document.getElementById('ldg-client').value = '';
       document.getElementById('ldg-asset').value = 'MF';
-      document.getElementById('ldg-month').value = 'November';
+      document.getElementById('ldg-month').value = CURRENT_MONTH_LABEL;
       document.getElementById('ldg-pur').value = '0';
       document.getElementById('ldg-red').value = '0';
       openModal('ledger-modal');
@@ -840,6 +875,7 @@
       document.getElementById('mst-rev').value = rm.revenue || 0;
       document.getElementById('mst-rev-t').value = rm.revTarget || 0;
       document.getElementById('mst-mob-t').value = rm.netMobTarget || 0;
+      document.getElementById('mst-m50-a').value = rm.m50Actual || 0;
       document.getElementById('mst-m50-t').value = rm.m50Target || 12;
       document.getElementById('mst-sip').value = rm.sip || 0;
       document.getElementById('mst-sip-t').value = rm.sipTarget || 0;
@@ -900,6 +936,7 @@
         revenue: document.getElementById('mst-rev').value,
         revTarget: document.getElementById('mst-rev-t').value,
         netMobTarget: document.getElementById('mst-mob-t').value,
+        m50Actual: document.getElementById('mst-m50-a').value,
         m50Target: document.getElementById('mst-m50-t').value,
         sip: document.getElementById('mst-sip').value,
         sipTarget: document.getElementById('mst-sip-t').value
@@ -907,7 +944,7 @@
     }
 
     async function convertPlanToLedger(entryId) {
-      const month = prompt('Which settlement month should this closed deal be logged under?', 'November');
+      const month = prompt('Which settlement month should this closed deal be logged under?', CURRENT_MONTH_LABEL);
       if (!month) return;
       await postToSheet({ action: 'CONVERT_PLAN_TO_LEDGER', entryId, month });
     }
