@@ -985,7 +985,7 @@
 
   <!-- MODAL: MULTI-CLIENT & EXCEL PASTE NET MOB PLAN -->
   <div class="modal-backdrop" id="plan-modal">
-    <form class="modal-sheet wide-sheet" onsubmit="submitPlan(event)">
+    <form class="modal-sheet wide-sheet" novalidate onsubmit="submitPlan(event)">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
         <h3 id="plan-modal-title" style="font-size:20px;">Add Net Mob Plan</h3>
         <div id="plan-mode-switch" class="mode-switch">
@@ -1038,7 +1038,7 @@
 
   <!-- MODAL: MULTI-ENTRY & EXCEL PASTE REALIZED LEDGER -->
   <div class="modal-backdrop" id="ledger-modal">
-    <form class="modal-sheet wide-sheet" onsubmit="submitLedger(event)">
+    <form class="modal-sheet wide-sheet" novalidate onsubmit="submitLedger(event)">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
         <h3 id="ledger-modal-title" style="font-size:20px;">Log Realized Transactions</h3>
         <div id="ldg-mode-switch" class="mode-switch">
@@ -1161,7 +1161,7 @@
 
   <script>
     // PASTE YOUR WORKING /exec URL INSIDE THE QUOTES BELOW:
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyJeI6rrOtKbJ6LyL6kM2_h01qbUI65346eh8FSY7qGGgcsiv3tHQBvcJb8QbXKI8f87w/exec';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/library/d/1Zq8U399Wr9_S9BG_8dyoOF69Lr4q6fVGf0_uwn6pQ2YVOqoZXbyUtcpe/13';
 
     const ADMIN_CODES = ['903281', '935292'];
     const NOW_DATE = new Date();
@@ -1543,7 +1543,6 @@
         allRMs = allRMs.filter(r => r.name !== payload.targetRmName);
       }
 
-      // Immediately update the screen with 0ms latency
       renderNavigation();
       renderMainView();
     }
@@ -1604,24 +1603,58 @@
       document.getElementById('sync-dot').style.background = color;
     }
 
-    async function postToSheet(payload) {
-      // 1. Apply change immediately in the browser for instant feedback
-      applyOptimisticMutation(payload);
-      setStatus('Saved ✓', '#30d158');
-
-      // 2. Send to Google Apps Script in the background
-      fetch(APPS_SCRIPT_URL, {
+    function sendSinglePost(bodyObj) {
+      return fetch(APPS_SCRIPT_URL, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ ...payload, pin: sessionPin })
-      }).catch(() => setStatus('Sync Retry', '#ff9f0a'));
+        body: JSON.stringify({ ...bodyObj, pin: sessionPin })
+      });
+    }
+
+    async function postToSheet(payload) {
+      // 1. Apply change immediately in the browser for 0ms instant feedback
+      applyOptimisticMutation(payload);
+      setStatus('Saved ✓', '#30d158');
+
+      // 2. Send to Google Apps Script (if batch, also send individual requests so even an un-updated Code.gs saves every row)
+      try {
+        if (payload.action === 'ADD_PLAN_BATCH') {
+          for (const item of (payload.entries || [])) {
+            await sendSinglePost({
+              action: 'ADD_PLAN',
+              rmName: payload.rmName,
+              client: item.client,
+              asset: item.asset,
+              expectedAmt: item.expectedAmt,
+              expectedRedemption: item.expectedRedemption,
+              prob: item.prob
+            });
+          }
+        } else if (payload.action === 'ADD_LEDGER_BATCH') {
+          for (const item of (payload.entries || [])) {
+            await sendSinglePost({
+              action: 'ADD_LEDGER',
+              rmName: payload.rmName,
+              client: item.client,
+              asset: item.asset,
+              month: item.month,
+              purchase: item.purchase,
+              redemption: item.redemption
+            });
+          }
+        } else {
+          await sendSinglePost(payload);
+        }
+      } catch (err) {
+        setStatus('Sync Retry', '#ff9f0a');
+      }
 
       // 3. Debounced silent verification pull after Google Sheets commits
       clearTimeout(backgroundSyncTimer);
       backgroundSyncTimer = setTimeout(() => {
         fetchSheetData(true);
-      }, 2600);
+      }, 3000);
     }
 
     function renderNavigation() {
@@ -2289,7 +2322,7 @@
       const lower = s.toLowerCase();
       const exact = FY_MONTHS.find(m => m.toLowerCase() === lower);
       if (exact) return exact;
-      const prefix = FY_MONTHS.find(m => m.toLowerCase().startsWith(lower + ' ') || m.toLowerCase().slice(0, 3) === lower.slice(0, 3) && lower.length >= 3);
+      const prefix = FY_MONTHS.find(m => m.toLowerCase().startsWith(lower + ' ') || (m.toLowerCase().slice(0, 3) === lower.slice(0, 3) && lower.length >= 3));
       return prefix || null;
     }
 
@@ -2325,7 +2358,6 @@
 
       lines.forEach((line, idx) => {
         const cols = line.split('\t').map(c => c.trim());
-        // Skip header row if user copied it from Excel
         if (idx === 0 && /^client/i.test(cols[0] || '')) return;
 
         if (cols.length < 5) {
@@ -2449,7 +2481,7 @@
           <div class="batch-grid-top">
             <div class="field">
               <label>Client Name</label>
-              <input type="text" class="p-client" placeholder="e.g. Kothari" value="${escHtml(row.client)}" oninput="updatePlanBatchSummary()" ${planModalMode === 'manual' ? 'required' : ''}>
+              <input type="text" class="p-client" placeholder="e.g. Kothari" value="${escHtml(row.client)}" oninput="updatePlanBatchSummary()">
             </div>
             <div class="field">
               <label>Asset Class</label>
@@ -2461,7 +2493,7 @@
           <div class="batch-grid-bottom">
             <div class="field">
               <label>Inflow (Cr)</label>
-              <input type="number" step="0.001" class="p-amt" placeholder="0.00" value="${escHtml(row.amt)}" oninput="updatePlanBatchSummary()" ${planModalMode === 'manual' ? 'required' : ''}>
+              <input type="number" step="0.001" class="p-amt" placeholder="0.00" value="${escHtml(row.amt)}" oninput="updatePlanBatchSummary()">
             </div>
             <div class="field">
               <label>Redemp. (Cr)</label>
@@ -2554,7 +2586,6 @@
 
       lines.forEach((line, idx) => {
         const cols = line.split('\t').map(c => c.trim());
-        // Skip header row if copied from Excel
         if (idx === 0 && /^client/i.test(cols[0] || '')) return;
 
         if (cols.length < 5) {
@@ -2670,7 +2701,7 @@
           <div class="batch-grid-top">
             <div class="field">
               <label>Client Name</label>
-              <input type="text" class="l-client" placeholder="e.g. Murali" value="${escHtml(row.client)}" oninput="updateLedgerBatchSummary()" ${ledgerModalMode === 'manual' ? 'required' : ''}>
+              <input type="text" class="l-client" placeholder="e.g. Murali" value="${escHtml(row.client)}" oninput="updateLedgerBatchSummary()">
             </div>
             <div class="field">
               <label>Asset Class</label>
@@ -2682,11 +2713,11 @@
           <div class="batch-grid-bottom">
             <div class="field">
               <label>Purchase (Cr)</label>
-              <input type="number" step="0.0001" class="l-pur" value="${escHtml(row.pur)}" oninput="updateLedgerBatchSummary()" ${ledgerModalMode === 'manual' ? 'required' : ''}>
+              <input type="number" step="0.0001" class="l-pur" value="${escHtml(row.pur)}" oninput="updateLedgerBatchSummary()">
             </div>
             <div class="field">
               <label>Redemp. (Cr)</label>
-              <input type="number" step="0.0001" class="l-red" value="${escHtml(row.red)}" oninput="updateLedgerBatchSummary()" ${ledgerModalMode === 'manual' ? 'required' : ''}>
+              <input type="number" step="0.0001" class="l-red" value="${escHtml(row.red)}" oninput="updateLedgerBatchSummary()">
             </div>
             <div class="field">
               <label>Month</label>
@@ -2858,6 +2889,10 @@
       if (entryId) {
         syncPlanDraftFromDOM();
         const row = planDraftRows[0];
+        if (!row.client.trim()) {
+          alert('Please enter a Client Name.');
+          return;
+        }
         closeModals();
         await postToSheet({
           action: 'EDIT_PLAN',
@@ -2878,7 +2913,10 @@
           alert('Please fix the highlighted Excel format errors before saving.');
           return;
         }
-        if (planParsedExcelRows.length === 0) return;
+        if (planParsedExcelRows.length === 0) {
+          alert('Paste at least one valid row from Excel first.');
+          return;
+        }
         closeModals();
         await postToSheet({
           action: 'ADD_PLAN_BATCH',
@@ -2896,7 +2934,10 @@
             expectedRedemption: r.red,
             prob: r.prob
           }));
-        if (cleanEntries.length === 0) return;
+        if (cleanEntries.length === 0) {
+          alert('Please enter at least one Client Name.');
+          return;
+        }
         closeModals();
         await postToSheet({
           action: 'ADD_PLAN_BATCH',
@@ -2913,6 +2954,10 @@
       if (entryId) {
         syncLedgerDraftFromDOM();
         const row = ledgerDraftRows[0];
+        if (!row.client.trim()) {
+          alert('Please enter a Client Name.');
+          return;
+        }
         closeModals();
         await postToSheet({
           action: 'EDIT_LEDGER',
@@ -2933,7 +2978,10 @@
           alert('Please fix the highlighted Excel format errors before saving.');
           return;
         }
-        if (ledgerParsedExcelRows.length === 0) return;
+        if (ledgerParsedExcelRows.length === 0) {
+          alert('Paste at least one valid row from Excel first.');
+          return;
+        }
         closeModals();
         await postToSheet({
           action: 'ADD_LEDGER_BATCH',
@@ -2951,7 +2999,10 @@
             purchase: r.pur,
             redemption: r.red
           }));
-        if (cleanEntries.length === 0) return;
+        if (cleanEntries.length === 0) {
+          alert('Please enter at least one Client Name.');
+          return;
+        }
         closeModals();
         await postToSheet({
           action: 'ADD_LEDGER_BATCH',
