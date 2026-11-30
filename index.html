@@ -66,6 +66,15 @@
       color: #a5b4fc;
       border: 1px solid rgba(99, 102, 241, 0.35);
     }
+    .badge-runway {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      background: rgba(20, 184, 166, 0.14);
+      color: var(--teal);
+      border: 1px solid rgba(20, 184, 166, 0.35);
+    }
     .badge-live {
       font-family: 'DM Mono', monospace;
       font-size: 11px;
@@ -267,18 +276,36 @@
     }
 
     /* KPI Grid */
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; }
     .kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
     .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sub); }
-    .kpi-val { font-family: 'DM Mono', monospace; font-size: 21px; font-weight: 700; margin: 6px 0; }
+    .kpi-val { font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 700; margin: 6px 0; }
     .kpi-sub { font-size: 12px; color: var(--sub); }
     .prog-track { height: 5px; background: rgba(255,255,255,0.07); border-radius: 99px; margin-top: 10px; overflow: hidden; }
     .prog-fill { height: 100%; background: linear-gradient(90deg, var(--indigo), var(--teal)); border-radius: 99px; }
+    .runrate-badge {
+      margin-top: 10px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--amber);
+    }
+    .runrate-badge.done {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: var(--emerald);
+    }
 
     /* Tables & Scroll Wrappers */
     .section-card {
@@ -336,6 +363,7 @@
     }
     .mono { font-family: 'DM Mono', monospace; }
     .sub-metric { display: block; font-size: 11px; color: var(--sub); margin-top: 2px; }
+    .ask-metric { display: block; font-size: 11px; color: var(--amber); margin-top: 2px; }
 
     .buffer-pill {
       display: inline-block;
@@ -417,6 +445,7 @@
     </div>
     <div class="top-badges">
       <div class="badge-month" id="current-month-badge">Active Month: November 2026</div>
+      <div class="badge-runway" id="runway-badge">FY End: Apr 2027 (6 Mos Left)</div>
       <div class="badge-live" id="sync-status">Connecting...</div>
     </div>
   </header>
@@ -504,7 +533,7 @@
           </select>
         </div>
         <div class="field">
-          <label>Settlement Month (2026)</label>
+          <label>Settlement Month</label>
           <select id="ldg-month">
             <option value="April 2026">April 2026</option>
             <option value="May 2026">May 2026</option>
@@ -515,6 +544,10 @@
             <option value="October 2026">October 2026</option>
             <option value="November 2026" selected>November 2026</option>
             <option value="December 2026">December 2026</option>
+            <option value="January 2027">January 2027</option>
+            <option value="February 2027">February 2027</option>
+            <option value="March 2027">March 2027</option>
+            <option value="April 2027">April 2027</option>
           </select>
         </div>
       </div>
@@ -599,11 +632,29 @@
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyJeI6rrOtKbJ6LyL6kM2_h01qbUI65346eh8FSY7qGGgcsiv3tHQBvcJb8QbXKI8f87w/exec';
 
     const ADMIN_CODES = ['903281', '935292'];
-    const CURRENT_MONTH_LABEL = new Date().toLocaleString('en-US', { month: 'long' }) + ' 2026';
+    const NOW_DATE = new Date();
+    const CURRENT_MONTH_LABEL = NOW_DATE.toLocaleString('en-US', { month: 'long', year: 'numeric' });
 
-    const MONTHS_2026 = [
+    // Remaining months in Financial Year ending April 2027 (inclusive of current month & April 2027)
+    // E.g., Nov 2026 -> Nov, Dec, Jan, Feb, Mar, Apr = 6 remaining months
+    function getRemainingMonthsToApr2027() {
+      const endYear = 2027;
+      const endMonthZeroIndexed = 3; // April (0 = Jan, 3 = Apr)
+      const diff = (endYear - NOW_DATE.getFullYear()) * 12 + (endMonthZeroIndexed - NOW_DATE.getMonth()) + 1;
+      return Math.max(1, diff);
+    }
+
+    const REMAINING_MONTHS = getRemainingMonthsToApr2027();
+
+    function calcMonthlyAsk(target, actual) {
+      const gap = Math.max(0, Number(target || 0) - Number(actual || 0));
+      return gap / REMAINING_MONTHS;
+    }
+
+    const FY_MONTHS = [
       'April 2026', 'May 2026', 'June 2026', 'July 2026', 'August 2026',
-      'September 2026', 'October 2026', 'November 2026', 'December 2026'
+      'September 2026', 'October 2026', 'November 2026', 'December 2026',
+      'January 2027', 'February 2027', 'March 2027', 'April 2027'
     ];
 
     const DEFAULT_ACTIVITY_PARAMS = [
@@ -612,7 +663,6 @@
     ];
 
     let allRMs = [];
-    // 'SUMMARY' shows the front-page Target vs Actuals table across all active RMs
     let selectedRMName = 'SUMMARY';
     let activeTab = 'overview';
     let planSearch = '';
@@ -720,6 +770,7 @@
 
     async function fetchSheetData() {
       document.getElementById('current-month-badge').textContent = `Active Month: ${CURRENT_MONTH_LABEL}`;
+      document.getElementById('runway-badge').textContent = `FY End: Apr 2027 (${REMAINING_MONTHS} Mos Left)`;
       setStatus('Syncing with Google Sheet...', '#f59e0b');
       try {
         const parsed = await loadViaJsonp(APPS_SCRIPT_URL);
@@ -757,13 +808,14 @@
           </div>
           <div class="rm-btn-meta">
             <span>Target vs Actuals</span>
-            <span>${CURRENT_MONTH_LABEL}</span>
+            <span>${REMAINING_MONTHS}m left</span>
           </div>
         </button>
       `;
 
       const rmCards = activeRMs.map(rm => {
         const unlocked = isProfileUnlocked(rm.name);
+        const mobAsk = calcMonthlyAsk(rm.netMobTarget, rm.netMob);
         return `
           <button class="rm-btn ${rm.name === selectedRMName ? 'active' : ''}" onclick="selectRM('${rm.name}')">
             <div class="rm-btn-top">
@@ -774,7 +826,7 @@
             </div>
             <span class="pod-tag">${rm.teamPod || 'Team Piyush'}</span>
             <div class="rm-btn-meta">
-              <span>AUM: ₹${Number(rm.aum || 0).toFixed(1)}Cr</span>
+              <span>Mob Ask: ₹${mobAsk.toFixed(2)}Cr/m</span>
               <span style="color:var(--teal)">Plan: ₹${Number(rm.planWeighted || 0).toFixed(2)}Cr</span>
             </div>
             <div class="rm-btn-updated">Updated: ${rm.lastUpdated || 'Not yet'}</div>
@@ -818,9 +870,11 @@
         totSip += Number(rm.sip || 0);
         totSipT += Number(rm.sipTarget || 0);
 
-        const aumPct = rm.aumTarget > 0 ? ((rm.aum / rm.aumTarget) * 100).toFixed(0) : 0;
-        const revPct = rm.revTarget > 0 ? ((rm.revenue / rm.revTarget) * 100).toFixed(0) : 0;
-        const mobPct = rm.netMobTarget > 0 ? ((rm.netMob / rm.netMobTarget) * 100).toFixed(0) : 0;
+        const aumAsk = calcMonthlyAsk(rm.aumTarget, rm.aum);
+        const revAsk = calcMonthlyAsk(rm.revTarget, rm.revenue);
+        const mobAsk = calcMonthlyAsk(rm.netMobTarget, rm.netMob);
+        const m50Ask = calcMonthlyAsk(rm.m50Target || 12, rm.m50Actual || 0);
+        const sipAsk = calcMonthlyAsk(rm.sipTarget, rm.sip);
 
         return `
           <tr style="cursor:pointer;" onclick="selectRM('${rm.name}')">
@@ -830,15 +884,15 @@
             </td>
             <td class="mono">
               ₹${Number(rm.aum || 0).toFixed(2)} / ${Number(rm.aumTarget || 0).toFixed(0)} Cr
-              <span class="sub-metric">${aumPct}% achieved</span>
+              <span class="ask-metric">${aumAsk > 0 ? `New Ask: ₹${aumAsk.toFixed(2)} Cr/mo` : '✓ Target Achieved'}</span>
             </td>
             <td class="mono">
               ₹${Number(rm.revenue || 0).toFixed(2)} / ${Number(rm.revTarget || 0).toFixed(2)} Cr
-              <span class="sub-metric">${revPct}% achieved</span>
+              <span class="ask-metric">${revAsk > 0 ? `New Ask: ₹${revAsk.toFixed(2)} Cr/mo` : '✓ Target Achieved'}</span>
             </td>
             <td class="mono" style="color:var(--emerald)">
               ₹${Number(rm.netMob || 0).toFixed(2)} / ${Number(rm.netMobTarget || 0).toFixed(0)} Cr
-              <span class="sub-metric">${mobPct}% achieved</span>
+              <span class="ask-metric">${mobAsk > 0 ? `New Ask: ₹${mobAsk.toFixed(2)} Cr/mo` : '✓ Target Achieved'}</span>
             </td>
             <td class="mono" style="color:var(--teal)">
               ₹${Number(rm.planWeighted || 0).toFixed(2)} Cr
@@ -846,10 +900,11 @@
             </td>
             <td class="mono" style="color:var(--violet)">
               ${rm.m50Actual || 0} / ${rm.m50Target || 12}
-              <span class="sub-metric">${Math.max(0, (rm.m50Target || 12) - (rm.m50Actual || 0))} left</span>
+              <span class="ask-metric">${m50Ask > 0 ? `New Ask: ${m50Ask.toFixed(2)} / mo` : '✓ Target Achieved'}</span>
             </td>
             <td class="mono">
               ₹${Number(rm.sip || 0).toFixed(1)} / ${Number(rm.sipTarget || 0).toFixed(0)} L
+              <span class="ask-metric">${sipAsk > 0 ? `New Ask: ₹${sipAsk.toFixed(2)} L/mo` : '✓ Target Achieved'}</span>
             </td>
             <td class="mono" style="font-size:11px;color:var(--sub);">
               ${rm.lastUpdated || 'Not yet'}
@@ -858,16 +913,22 @@
         `;
       }).join('');
 
+      const totAumAsk = calcMonthlyAsk(totAumT, totAum);
+      const totRevAsk = calcMonthlyAsk(totRevT, totRev);
+      const totMobAsk = calcMonthlyAsk(totMobT, totMob);
+      const totM50Ask = calcMonthlyAsk(totM50T, totM50);
+      const totSipAsk = calcMonthlyAsk(totSipT, totSip);
+
       const podOptions = pods.map(p => `<option value="${p}" ${podFilter === p ? 'selected' : ''}>${p === 'ALL' ? 'All Teams / Pods' : p}</option>`).join('');
 
       document.getElementById('main-view').innerHTML = `
         <div class="header-bar">
           <div>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <h2 style="font-size:22px;">Front-Page Target vs. Actuals Summary</h2>
-              <span class="badge-month">${CURRENT_MONTH_LABEL}</span>
+              <h2 style="font-size:22px;">Front-Page Target vs. Actuals & Revised Monthly Run-Rate</h2>
+              <span class="badge-runway">${REMAINING_MONTHS} Months Remaining till Apr 2027</span>
             </div>
-            <div style="font-size:12px;color:var(--sub);margin-top:4px;">Click any RM row to open their individual Net Mob Plan, Realized Ledger & Audits</div>
+            <div style="font-size:12px;color:var(--sub);margin-top:4px;">Revised monthly targets automatically recalculate remaining gap ÷ ${REMAINING_MONTHS} months through April 2027</div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
             <button class="btn-ghost" onclick="requireAuth(openRosterModal, true)">⚙ Manage RMs & Teams</button>
@@ -876,19 +937,25 @@
 
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-label">Team AUM (Actual / Target)</div>
+            <div class="kpi-label">Team AUM (Act / Tgt)</div>
             <div class="kpi-val">₹${totAum.toFixed(1)} / ${totAumT.toFixed(0)} Cr</div>
-            <div class="kpi-sub">${totAumT > 0 ? ((totAum / totAumT) * 100).toFixed(1) : 0}% of annual target</div>
+            <div class="runrate-badge ${totAumAsk === 0 ? 'done' : ''}">
+              ${totAumAsk > 0 ? `New Ask: ₹${totAumAsk.toFixed(2)} Cr / mo` : '✓ Annual Target Met'}
+            </div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Team Revenue (Actual / Target)</div>
+            <div class="kpi-label">Team Revenue (Act / Tgt)</div>
             <div class="kpi-val">₹${totRev.toFixed(2)} / ${totRevT.toFixed(2)} Cr</div>
-            <div class="kpi-sub">${totRevT > 0 ? ((totRev / totRevT) * 100).toFixed(1) : 0}% of annual target</div>
+            <div class="runrate-badge ${totRevAsk === 0 ? 'done' : ''}">
+              ${totRevAsk > 0 ? `New Ask: ₹${totRevAsk.toFixed(2)} Cr / mo` : '✓ Annual Target Met'}
+            </div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">Realized Net Mob YTD</div>
             <div class="kpi-val" style="color:var(--emerald)">₹${totMob.toFixed(2)} / ${totMobT.toFixed(0)} Cr</div>
-            <div class="kpi-sub">${totMobT > 0 ? ((totMob / totMobT) * 100).toFixed(1) : 0}% achieved</div>
+            <div class="runrate-badge ${totMobAsk === 0 ? 'done' : ''}">
+              ${totMobAsk > 0 ? `New Ask: ₹${totMobAsk.toFixed(2)} Cr / mo` : '✓ Annual Target Met'}
+            </div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">${CURRENT_MONTH_LABEL} Net Mob Plan</div>
@@ -898,13 +965,15 @@
           <div class="kpi-card">
             <div class="kpi-label">Team Mission 50</div>
             <div class="kpi-val" style="color:var(--violet)">${totM50} / ${totM50T}</div>
-            <div class="kpi-sub">${Math.max(0, totM50T - totM50)} remaining across team</div>
+            <div class="runrate-badge ${totM50Ask === 0 ? 'done' : ''}">
+              ${totM50Ask > 0 ? `New Ask: ${totM50Ask.toFixed(2)} / mo` : '✓ Annual Target Met'}
+            </div>
           </div>
         </div>
 
         <div class="section-card">
           <div class="section-head">
-            <span>RM-Wise Target vs. Actuals Scorecard (${filteredRMs.length} Active RMs)</span>
+            <span>RM-Wise Target vs. Actuals & New Monthly Target (${filteredRMs.length} Active RMs)</span>
             <div class="filter-row">
               <select class="filter-input" onchange="podFilter=this.value;renderMainView();">${podOptions}</select>
             </div>
@@ -927,12 +996,27 @@
               <tfoot>
                 <tr>
                   <td>TOTAL (${filteredRMs.length} RMs)</td>
-                  <td class="mono">₹${totAum.toFixed(2)} / ${totAumT.toFixed(0)} Cr</td>
-                  <td class="mono">₹${totRev.toFixed(2)} / ${totRevT.toFixed(2)} Cr</td>
-                  <td class="mono" style="color:var(--emerald)">₹${totMob.toFixed(2)} / ${totMobT.toFixed(0)} Cr</td>
+                  <td class="mono">
+                    ₹${totAum.toFixed(2)} / ${totAumT.toFixed(0)} Cr
+                    <span class="ask-metric">Ask: ₹${totAumAsk.toFixed(2)} Cr/mo</span>
+                  </td>
+                  <td class="mono">
+                    ₹${totRev.toFixed(2)} / ${totRevT.toFixed(2)} Cr
+                    <span class="ask-metric">Ask: ₹${totRevAsk.toFixed(2)} Cr/mo</span>
+                  </td>
+                  <td class="mono" style="color:var(--emerald)">
+                    ₹${totMob.toFixed(2)} / ${totMobT.toFixed(0)} Cr
+                    <span class="ask-metric">Ask: ₹${totMobAsk.toFixed(2)} Cr/mo</span>
+                  </td>
                   <td class="mono" style="color:var(--teal)">₹${totPlanW.toFixed(2)} Cr (+₹${totBuf.toFixed(2)}Cr Buf)</td>
-                  <td class="mono" style="color:var(--violet)">${totM50} / ${totM50T}</td>
-                  <td class="mono">₹${totSip.toFixed(1)} / ${totSipT.toFixed(0)} L</td>
+                  <td class="mono" style="color:var(--violet)">
+                    ${totM50} / ${totM50T}
+                    <span class="ask-metric">Ask: ${totM50Ask.toFixed(2)}/mo</span>
+                  </td>
+                  <td class="mono">
+                    ₹${totSip.toFixed(1)} / ${totSipT.toFixed(0)} L
+                    <span class="ask-metric">Ask: ₹${totSipAsk.toFixed(2)} L/mo</span>
+                  </td>
                   <td>—</td>
                 </tr>
               </tfoot>
@@ -966,45 +1050,81 @@
       const m50Target = Number(rm.m50Target || 12);
       const m50Pct = m50Target > 0 ? Math.min(100, (m50Actual / m50Target) * 100) : 0;
 
+      const aumAsk = calcMonthlyAsk(rm.aumTarget, rm.aum);
+      const revAsk = calcMonthlyAsk(rm.revTarget, rm.revenue);
+      const mobAsk = calcMonthlyAsk(rm.netMobTarget, rm.netMob);
+      const m50Ask = calcMonthlyAsk(m50Target, m50Actual);
+      const sipAsk = calcMonthlyAsk(rm.sipTarget, rm.sip);
+
       let tabContentHTML = '';
 
       if (activeTab === 'overview') {
         tabContentHTML = `
           <div class="kpi-grid">
             <div class="kpi-card">
-              <div class="kpi-label">Portfolio AUM (${aumPct.toFixed(0)}%)</div>
-              <div class="kpi-val">₹${Number(rm.aum || 0).toFixed(2)} Cr</div>
-              <div class="kpi-sub">Target: ₹${Number(rm.aumTarget || 0).toFixed(0)} Cr</div>
-              <div class="prog-track"><div class="prog-fill" style="width:${aumPct}%"></div></div>
+              <div>
+                <div class="kpi-label">Portfolio AUM (${aumPct.toFixed(0)}%)</div>
+                <div class="kpi-val">₹${Number(rm.aum || 0).toFixed(2)} Cr</div>
+                <div class="kpi-sub">Target: ₹${Number(rm.aumTarget || 0).toFixed(0)} Cr</div>
+                <div class="prog-track"><div class="prog-fill" style="width:${aumPct}%"></div></div>
+              </div>
+              <div class="runrate-badge ${aumAsk === 0 ? 'done' : ''}">
+                ${aumAsk > 0 ? `New Target: ₹${aumAsk.toFixed(2)} Cr/mo (${REMAINING_MONTHS}m)` : '✓ Target Achieved'}
+              </div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Revenue Booked (${revPct.toFixed(0)}%)</div>
-              <div class="kpi-val">₹${Number(rm.revenue || 0).toFixed(2)} Cr</div>
-              <div class="kpi-sub">Target: ₹${Number(rm.revTarget || 0).toFixed(2)} Cr</div>
-              <div class="prog-track"><div class="prog-fill" style="width:${revPct}%"></div></div>
+              <div>
+                <div class="kpi-label">Revenue Booked (${revPct.toFixed(0)}%)</div>
+                <div class="kpi-val">₹${Number(rm.revenue || 0).toFixed(2)} Cr</div>
+                <div class="kpi-sub">Target: ₹${Number(rm.revTarget || 0).toFixed(2)} Cr</div>
+                <div class="prog-track"><div class="prog-fill" style="width:${revPct}%"></div></div>
+              </div>
+              <div class="runrate-badge ${revAsk === 0 ? 'done' : ''}">
+                ${revAsk > 0 ? `New Target: ₹${revAsk.toFixed(2)} Cr/mo (${REMAINING_MONTHS}m)` : '✓ Target Achieved'}
+              </div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Realized Net Mob (${mobPct.toFixed(0)}%)</div>
-              <div class="kpi-val" style="color:var(--emerald)">₹${Number(rm.netMob || 0).toFixed(2)} Cr</div>
-              <div class="kpi-sub">Target: ₹${Number(rm.netMobTarget || 0).toFixed(0)} Cr</div>
-              <div class="prog-track"><div class="prog-fill" style="width:${mobPct}%"></div></div>
+              <div>
+                <div class="kpi-label">Realized Net Mob (${mobPct.toFixed(0)}%)</div>
+                <div class="kpi-val" style="color:var(--emerald)">₹${Number(rm.netMob || 0).toFixed(2)} Cr</div>
+                <div class="kpi-sub">Target: ₹${Number(rm.netMobTarget || 0).toFixed(0)} Cr</div>
+                <div class="prog-track"><div class="prog-fill" style="width:${mobPct}%"></div></div>
+              </div>
+              <div class="runrate-badge ${mobAsk === 0 ? 'done' : ''}">
+                ${mobAsk > 0 ? `New Target: ₹${mobAsk.toFixed(2)} Cr/mo (${REMAINING_MONTHS}m)` : '✓ Target Achieved'}
+              </div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">${CURRENT_MONTH_LABEL} Net Mob Plan</div>
-              <div class="kpi-val" style="color:var(--teal)">₹${Number(rm.planWeighted || 0).toFixed(2)} Cr</div>
-              <div class="kpi-sub">Committed: ₹${Number(rm.planCommittedNet || 0).toFixed(2)}Cr | Buffer: ₹${Number(rm.planBufferNet || 0).toFixed(2)}Cr</div>
+              <div>
+                <div class="kpi-label">Mission 50 (${m50Pct.toFixed(0)}%)</div>
+                <div class="kpi-val" style="color:var(--violet)">${m50Actual} / ${m50Target}</div>
+                <div class="kpi-sub">${Math.max(0, m50Target - m50Actual)} remaining to target</div>
+                <div class="prog-track"><div class="prog-fill" style="width:${m50Pct}%"></div></div>
+              </div>
+              <div class="runrate-badge ${m50Ask === 0 ? 'done' : ''}">
+                ${m50Ask > 0 ? `New Target: ${m50Ask.toFixed(2)} / mo (${REMAINING_MONTHS}m)` : '✓ Target Achieved'}
+              </div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">Mission 50 (${m50Pct.toFixed(0)}%)</div>
-              <div class="kpi-val" style="color:var(--violet)">${m50Actual} / ${m50Target}</div>
-              <div class="kpi-sub">${Math.max(0, m50Target - m50Actual)} remaining to target</div>
-              <div class="prog-track"><div class="prog-fill" style="width:${m50Pct}%"></div></div>
+              <div>
+                <div class="kpi-label">SIP Book (${sipPct.toFixed(0)}%)</div>
+                <div class="kpi-val">₹${Number(rm.sip || 0).toFixed(2)} L</div>
+                <div class="kpi-sub">Target: ₹${Number(rm.sipTarget || 0).toFixed(0)} L</div>
+                <div class="prog-track"><div class="prog-fill" style="width:${sipPct}%"></div></div>
+              </div>
+              <div class="runrate-badge ${sipAsk === 0 ? 'done' : ''}">
+                ${sipAsk > 0 ? `New Target: ₹${sipAsk.toFixed(2)} L/mo (${REMAINING_MONTHS}m)` : '✓ Target Achieved'}
+              </div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label">SIP Book (${sipPct.toFixed(0)}%)</div>
-              <div class="kpi-val">₹${Number(rm.sip || 0).toFixed(2)} L</div>
-              <div class="kpi-sub">Target: ₹${Number(rm.sipTarget || 0).toFixed(0)} L</div>
-              <div class="prog-track"><div class="prog-fill" style="width:${sipPct}%"></div></div>
+              <div>
+                <div class="kpi-label">${CURRENT_MONTH_LABEL} Net Mob Plan</div>
+                <div class="kpi-val" style="color:var(--teal)">₹${Number(rm.planWeighted || 0).toFixed(2)} Cr</div>
+                <div class="kpi-sub">Committed: ₹${Number(rm.planCommittedNet || 0).toFixed(2)}Cr | Buffer: ₹${Number(rm.planBufferNet || 0).toFixed(2)}Cr</div>
+              </div>
+              <div class="runrate-badge" style="background:rgba(20,184,166,0.12);border-color:rgba(20,184,166,0.3);color:var(--teal);">
+                ${mobAsk > 0 ? `Covers ${Math.min(100, (Number(rm.planWeighted || 0) / mobAsk) * 100).toFixed(0)}% of new monthly ask` : 'Target Met'}
+              </div>
             </div>
           </div>
           ${buildPlanCardHTML(rm)}
@@ -1142,8 +1262,8 @@
         `;
       }).join('') || `<tr><td colspan="7" style="text-align:center;color:var(--sub);padding:20px;">No matching ledger entries found.</td></tr>`;
 
-      const monthOptions = ['ALL', ...MONTHS_2026].map(m =>
-        `<option value="${m}" ${ledgerMonthFilter === m ? 'selected' : ''}>${m === 'ALL' ? 'All Months (2026)' : m}</option>`
+      const monthOptions = ['ALL', ...FY_MONTHS].map(m =>
+        `<option value="${m}" ${ledgerMonthFilter === m ? 'selected' : ''}>${m === 'ALL' ? 'All FY Months (Apr 26 - Apr 27)' : m}</option>`
       ).join('');
 
       return `
@@ -1175,6 +1295,7 @@
 
       const cards = DEFAULT_ACTIVITY_PARAMS.map(param => {
         const item = activityMap[param] || { target: param === 'M50' ? (rm.m50Target || 12) : 1, actual: param === 'M50' ? (rm.m50Actual || 0) : 0 };
+        const monthlyAsk = calcMonthlyAsk(item.target, item.actual);
         return `
           <div class="act-item">
             <div>
@@ -1182,6 +1303,9 @@
               <span class="target-edit-link" onclick="requireAuth(() => editActivityTarget('${param}', ${item.target}, ${item.actual}))">
                 Target: ${item.target} (edit)
               </span>
+              <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--amber);margin-top:3px;">
+                ${monthlyAsk > 0 ? `New Ask: ${monthlyAsk.toFixed(2)}/mo` : '✓ Target Met'}
+              </div>
             </div>
             <div class="stepper">
               <button class="step-btn" onclick="requireAuth(() => updateActivity('${param}', ${item.target}, ${Math.max(0, item.actual - 1)}))">-</button>
@@ -1194,7 +1318,7 @@
 
       return `
         <div class="section-card">
-          <div class="section-head"><span>Activity & Audit Tracker (${CURRENT_MONTH_LABEL} — Tap + / - for Actuals, or click Target to edit)</span></div>
+          <div class="section-head"><span>Activity & Audit Tracker (${REMAINING_MONTHS} mos left till Apr 2027 — Tap + / - or click Target)</span></div>
           <div class="act-grid">${cards}</div>
         </div>
       `;
